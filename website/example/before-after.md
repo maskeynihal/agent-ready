@@ -23,6 +23,8 @@ Every run is a draft pull request in this repository, so you can read each diff 
 
 Each PR's description holds the prompt, how the run scored, and the PR description the agent wrote itself. Compare #2 with #4 to see the difference in proof.
 
+**CI on GitHub.** The kit's own CI workflow runs on the "with agent-ready" PRs (the plain app has no CI). On all four, the typecheck, lint, architecture, dead-code, duplication, end-to-end and blast-radius jobs pass. The coverage job fails on all four, the starting point included, because the kit's 60% thresholds are above the sample app's starting coverage. On #4 it also shows 5 integration test failures. Those come from a kit issue, not from the agent's code: CI starts DynamoDB Local without `-sharedDb`, while local test runs use it, so a test that reaches the table through two clients with different regions passes locally but fails in CI (issue 13 below).
+
 ## How it was tested
 
 - **Codebase:** Taskboard, a small task tracker written for this test. npm workspaces with a React (Vite) front end, an Express API, DynamoDB through the AWS SDK, and zod schemas in a shared package. It has helpers an agent should reuse (an update-expression builder, validation middleware, typed errors, a `Switch` component, a data-loading hook) and a planted date bug.
@@ -152,3 +154,4 @@ That was about 30 minutes for someone who knows the kit. See [Rolling it out](/g
 10. Integration tests need dummy AWS credentials set before the client is imported.
 11. `feature-workflow` waits for plan approval, which stalls a background agent unless told not to.
 12. The API rule asks for a shared logger, which not every repo has.
+13. CI starts DynamoDB Local without `-sharedDb`, but the local Testcontainers setup uses it. Tests that pass locally can then fail in CI with `ResourceNotFoundException` when two clients use different regions.
