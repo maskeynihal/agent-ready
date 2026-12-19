@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
-import type { CreateProjectInput, Project, UpdateProjectInput } from "@taskboard/shared";
+import {
+  isArchived,
+  type CreateProjectInput,
+  type ListProjectsQuery,
+  type Project,
+  type UpdateProjectInput,
+} from "@taskboard/shared";
 import * as repo from "../db/projects";
 import { NotFoundError } from "../lib/errors";
 
@@ -16,8 +22,10 @@ export async function getProject(id: string): Promise<Project> {
   return project;
 }
 
-export function listProjects(): Promise<Project[]> {
-  return repo.listProjects();
+export function listProjects({ includeArchived = false }: Partial<ListProjectsQuery> = {}): Promise<
+  Project[]
+> {
+  return repo.listProjects({ includeArchived });
 }
 
 export async function updateProject(
@@ -27,4 +35,19 @@ export async function updateProject(
 ): Promise<Project> {
   await getProject(id);
   return repo.updateProject(id, { ...input, updatedAt: now.toISOString() });
+}
+
+/** Archives a project. Archiving an archived project changes nothing. */
+export async function archiveProject(id: string, now = new Date()): Promise<Project> {
+  const project = await getProject(id);
+  if (isArchived(project)) return project;
+  const ts = now.toISOString();
+  return repo.archiveProject(id, { archivedAt: ts, updatedAt: ts });
+}
+
+/** Unarchives a project. Unarchiving an active project changes nothing. */
+export async function unarchiveProject(id: string, now = new Date()): Promise<Project> {
+  const project = await getProject(id);
+  if (!isArchived(project)) return project;
+  return repo.unarchiveProject(id, { updatedAt: now.toISOString() });
 }
