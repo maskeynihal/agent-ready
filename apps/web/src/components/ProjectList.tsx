@@ -1,7 +1,9 @@
+import type { Project } from "@taskboard/shared";
 import { useState } from "react";
 import { api } from "../api/client";
 import { useAsync } from "../hooks/useAsync";
 import { ErrorMessage } from "./ui/ErrorMessage";
+import { Switch } from "./ui/Switch";
 
 interface Props {
   selectedId?: string;
@@ -9,8 +11,15 @@ interface Props {
 }
 
 export function ProjectList({ selectedId, onSelect }: Props) {
-  const { data: projects, error, loading, reload } = useAsync(() => api.listProjects(), []);
+  const [showArchived, setShowArchived] = useState(false);
+  const {
+    data: projects,
+    error,
+    loading,
+    reload,
+  } = useAsync(() => api.listProjects({ includeArchived: showArchived }), [showArchived]);
   const [name, setName] = useState("");
+  const [actionError, setActionError] = useState<Error>();
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
@@ -21,14 +30,26 @@ export function ProjectList({ selectedId, onSelect }: Props) {
     onSelect(project.id);
   }
 
+  async function toggleArchived(project: Project) {
+    try {
+      if (project.archivedAt) await api.unarchiveProject(project.id);
+      else await api.archiveProject(project.id);
+      setActionError(undefined);
+    } catch (e) {
+      setActionError(e as Error);
+    }
+    await reload();
+  }
+
   return (
     <aside>
       <h2>Projects</h2>
-      <ErrorMessage error={error} />
+      <Switch label="Show archived" checked={showArchived} onChange={setShowArchived} />
+      <ErrorMessage error={error ?? actionError} />
       {loading && <p>Loading…</p>}
       <ul>
         {projects?.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className={p.archivedAt ? "archived" : undefined}>
             <button
               aria-current={p.id === selectedId}
               onClick={() => {
@@ -36,6 +57,14 @@ export function ProjectList({ selectedId, onSelect }: Props) {
               }}
             >
               {p.name}
+            </button>
+            {p.archivedAt && <small> (archived)</small>}
+            <button
+              type="button"
+              aria-label={`${p.archivedAt ? "Unarchive" : "Archive"} ${p.name}`}
+              onClick={() => void toggleArchived(p)}
+            >
+              {p.archivedAt ? "Unarchive" : "Archive"}
             </button>
           </li>
         ))}

@@ -16,8 +16,8 @@ export async function getProject(id: string): Promise<Project> {
   return project;
 }
 
-export function listProjects(): Promise<Project[]> {
-  return repo.listProjects();
+export function listProjects({ includeArchived = false } = {}): Promise<Project[]> {
+  return repo.listProjects({ includeArchived });
 }
 
 export async function updateProject(
@@ -27,4 +27,19 @@ export async function updateProject(
 ): Promise<Project> {
   await getProject(id);
   return repo.updateProject(id, { ...input, updatedAt: now.toISOString() });
+}
+
+/** Archives a project. Archiving one that is already archived changes nothing. */
+export async function archiveProject(id: string, now = new Date()): Promise<Project> {
+  const project = await getProject(id);
+  if (project.archivedAt) return project;
+  const ts = now.toISOString();
+  return repo.archiveProject(id, { archivedAt: ts, updatedAt: ts });
+}
+
+/** Unarchives a project. Unarchiving one that is not archived changes nothing. */
+export async function unarchiveProject(id: string, now = new Date()): Promise<Project> {
+  const project = await getProject(id);
+  if (!project.archivedAt) return project;
+  return repo.unarchiveProject(id, { updatedAt: now.toISOString() });
 }
