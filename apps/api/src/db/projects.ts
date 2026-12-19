@@ -8,7 +8,12 @@ export async function putProject(project: Project): Promise<void> {
   await db.send(
     new PutCommand({
       TableName: TABLE,
-      Item: { ...keys.project(project.id), ...keys.projectList(project.createdAt), type: "Project", ...project },
+      Item: {
+        ...keys.project(project.id),
+        ...keys.projectList(project.createdAt),
+        type: "Project",
+        ...project,
+      },
       ConditionExpression: "attribute_not_exists(PK)",
     }),
   );
@@ -33,7 +38,10 @@ export async function listProjects(): Promise<Project[]> {
   return (res.Items ?? []).map((i) => stripKeys(i) as Project);
 }
 
-export async function updateProject(id: string, input: UpdateProjectInput & { updatedAt: string }): Promise<Project> {
+export async function updateProject(
+  id: string,
+  input: UpdateProjectInput & { updatedAt: string },
+): Promise<Project> {
   const res = await db.send(
     new UpdateCommand({
       TableName: TABLE,

@@ -39,5 +39,8 @@ export const api = {
   createTask: (projectId: string, input: Partial<CreateTaskInput> & { title: string }) =>
     request<Task>(`/projects/${projectId}/tasks`, { method: "POST", body: JSON.stringify(input) }),
   updateTask: (projectId: string, taskId: string, input: UpdateTaskInput) =>
-    request<Task>(`/projects/${projectId}/tasks/${taskId}`, { method: "PATCH", body: JSON.stringify(input) }),
+    request<Task>(`/projects/${projectId}/tasks/${taskId}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
 };

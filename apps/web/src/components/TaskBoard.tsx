@@ -1,4 +1,10 @@
-import { TASK_STATUSES, formatDueDate, isOverdue, type Task, type TaskStatus } from "@taskboard/shared";
+import {
+  TASK_STATUSES,
+  formatDueDate,
+  isOverdue,
+  type Task,
+  type TaskStatus,
+} from "@taskboard/shared";
 import { useState } from "react";
 import { api } from "../api/client";
 import { useAsync } from "../hooks/useAsync";
@@ -42,7 +48,11 @@ export function TaskBoard({ projectId }: { projectId: string }) {
                   <p>{t.title}</p>
                   {t.dueDate && <small>Due {formatDueDate(t.dueDate)}</small>}
                   {isOverdue(t) && <strong className="overdue">Overdue</strong>}
-                  <select aria-label="Status" value={t.status} onChange={(e) => move(t, e.target.value as TaskStatus)}>
+                  <select
+                    aria-label="Status"
+                    value={t.status}
+                    onChange={(e) => move(t, e.target.value as TaskStatus)}
+                  >
                     {TASK_STATUSES.map((s) => (
                       <option key={s} value={s}>
                         {LABELS[s]}
@@ -55,7 +65,13 @@ export function TaskBoard({ projectId }: { projectId: string }) {
         ))}
       </div>
       <form onSubmit={add}>
-        <input aria-label="New task title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input
+          aria-label="New task title"
+          value={title}
+          onChange={(e) => {
+            setTitle(e.target.value);
+          }}
+        />
         <button type="submit">Add task</button>
       </form>
     </section>

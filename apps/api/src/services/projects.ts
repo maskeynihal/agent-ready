@@ -20,7 +20,11 @@ export function listProjects(): Promise<Project[]> {
   return repo.listProjects();
 }
 
-export async function updateProject(id: string, input: UpdateProjectInput, now = new Date()): Promise<Project> {
+export async function updateProject(
+  id: string,
+  input: UpdateProjectInput,
+  now = new Date(),
+): Promise<Project> {
   await getProject(id);
   return repo.updateProject(id, { ...input, updatedAt: now.toISOString() });
 }

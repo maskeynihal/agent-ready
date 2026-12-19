@@ -9,6 +9,6 @@ export function isOverdue(task: Pick<Task, "dueDate" | "status">, now: Date = ne
 /** "Mon 3 Mar" style label for a due date. */
 export function formatDueDate(dueDate: string): string {
   const [y, m, d] = dueDate.split("-").map(Number);
-  const date = new Date(y!, m! - 1, d!);
+  const date = new Date(y, m - 1, d);
   return date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 }

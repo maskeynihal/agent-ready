@@ -6,7 +6,10 @@ import { buildUpdate } from "./update-expression";
 
 export async function putTask(task: Task): Promise<void> {
   await db.send(
-    new PutCommand({ TableName: TABLE, Item: { ...keys.task(task.projectId, task.id), type: "Task", ...task } }),
+    new PutCommand({
+      TableName: TABLE,
+      Item: { ...keys.task(task.projectId, task.id), type: "Task", ...task },
+    }),
   );
 }
 

@@ -2,7 +2,10 @@
 export const keys = {
   project: (projectId: string) => ({ PK: `PROJECT#${projectId}`, SK: "META" }),
   projectList: (createdAt: string) => ({ GSI1PK: "PROJECTS", GSI1SK: createdAt }),
-  task: (projectId: string, taskId: string) => ({ PK: `PROJECT#${projectId}`, SK: `TASK#${taskId}` }),
+  task: (projectId: string, taskId: string) => ({
+    PK: `PROJECT#${projectId}`,
+    SK: `TASK#${taskId}`,
+  }),
   taskPrefix: "TASK#",
 };
 

@@ -12,7 +12,11 @@ describe("projects service", () => {
 
   it("creates a project with timestamps", async () => {
     const project = await createProject({ name: "Launch" }, NOW);
-    expect(project).toMatchObject({ name: "Launch", createdAt: NOW.toISOString(), updatedAt: NOW.toISOString() });
+    expect(project).toMatchObject({
+      name: "Launch",
+      createdAt: NOW.toISOString(),
+      updatedAt: NOW.toISOString(),
+    });
     expect(repo.putProject).toHaveBeenCalledWith(project);
   });
 
@@ -24,6 +28,9 @@ describe("projects service", () => {
   it("updates an existing project and bumps updatedAt", async () => {
     vi.mocked(repo.getProject).mockResolvedValue({ id: "p1" } as never);
     await updateProject("p1", { name: "New" }, NOW);
-    expect(repo.updateProject).toHaveBeenCalledWith("p1", { name: "New", updatedAt: NOW.toISOString() });
+    expect(repo.updateProject).toHaveBeenCalledWith("p1", {
+      name: "New",
+      updatedAt: NOW.toISOString(),
+    });
   });
 });

@@ -14,7 +14,7 @@ projectsRouter.post("/", validateBody(CreateProjectInput), async (req, res) => {
 });
 
 projectsRouter.get("/:id", async (req, res) => {
-  res.json(await projects.getProject(req.params.id as string));
+  res.json(await projects.getProject(req.params.id));
 });
 
 projectsRouter.patch("/:id", validateBody(UpdateProjectInput), async (req, res) => {
