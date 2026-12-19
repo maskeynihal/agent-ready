@@ -29,12 +29,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  listProjects: () => request<Project[]>("/projects"),
+  listProjects: ({ includeArchived = false }: { includeArchived?: boolean } = {}) =>
+    request<Project[]>(includeArchived ? "/projects?includeArchived=true" : "/projects"),
   getProject: (id: string) => request<Project>(`/projects/${id}`),
   createProject: (input: CreateProjectInput) =>
     request<Project>("/projects", { method: "POST", body: JSON.stringify(input) }),
   updateProject: (id: string, input: UpdateProjectInput) =>
     request<Project>(`/projects/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  archiveProject: (id: string) => request<Project>(`/projects/${id}/archive`, { method: "POST" }),
+  unarchiveProject: (id: string) =>
+    request<Project>(`/projects/${id}/unarchive`, { method: "POST" }),
   listTasks: (projectId: string) => request<Task[]>(`/projects/${projectId}/tasks`),
   createTask: (projectId: string, input: Partial<CreateTaskInput> & { title: string }) =>
     request<Task>(`/projects/${projectId}/tasks`, { method: "POST", body: JSON.stringify(input) }),
