@@ -44,10 +44,10 @@ export default defineConfig({
       // Ratchet: start at today's numbers. autoUpdate raises them in this file whenever
       // coverage goes up, so it can only go up. Commit the change with the PR.
       thresholds: {
-        lines: 60,
+        lines: 65,
         functions: 60,
-        branches: 50,
-        statements: 60,
+        branches: 66,
+        statements: 64,
         autoUpdate: (next) => Math.floor(next),
       },
     },
