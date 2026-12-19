@@ -46,6 +46,7 @@ export default defineConfig({
         items: [
           { text: "The example monorepo", link: "/example/monorepo" },
           { text: "Deploying web and API separately", link: "/example/deploy" },
+          { text: "Before and after", link: "/example/before-after" },
         ],
       },
       { text: "Contributing", link: "/contributing" },

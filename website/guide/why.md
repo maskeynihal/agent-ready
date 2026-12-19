@@ -49,3 +49,7 @@ The PR template, and the `pr-proof` skill that fills it, ask for evidence: comma
 ## Who it's for
 
 Teams with a TypeScript codebase, typically a React front end and a Node API, who use one or more coding agents and want them to work like a careful colleague. The DynamoDB and Playwright parts are optional.
+
+## Does it make a difference?
+
+We ran the same prompts on the same app with and without the kit. The code came out much the same, but with the kit the agent wrote about 3 times as many tests and every PR carried its proof. See [Before and after](/example/before-after) for the results and the draft PRs.

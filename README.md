@@ -123,6 +123,10 @@ The example is also how the kit is tested. CI strips everything the installer ad
 runs `agent-ready init` on the plain monorepo that's left, and runs the full `verify`,
 including DynamoDB integration tests and Playwright.
 
+## Before and after
+
+The same prompts, run on the same sample app with and without agent-ready: [results](https://maskeynihal.github.io/agent-ready/example/before-after) and draft PRs [#1 to #7](https://github.com/maskeynihal/agent-ready/pulls) (for comparison only, never merged).
+
 ## Why it's built this way
 
 - **One brief, many agents.** `AGENTS.md` is read by most agents; `CLAUDE.md` imports it; Cursor rules stay short and point back to it. Skills use the Agent Skills format (`SKILL.md` in `.agents/skills/`), which Cursor and Codex load; `CLAUDE.md` points Claude Code at them.
