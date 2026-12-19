@@ -39,7 +39,7 @@ Reused: `validateQuery`, `keys`, `stripKeys`, `NotFoundError`, `useAsync`, `Swit
 
 - Unit `packages/shared/src/schemas.test.ts`: query parsing (criterion 4).
 - Unit `apps/api/src/services/projects.test.ts`: archive/unarchive timestamps, idempotency, 404, list options (criteria 4, 5).
-- Integration `apps/api/src/db/projects.int.test.ts`: against DynamoDB Local, list hides/shows archived, archive then unarchive removes `archivedAt`, conditional failure on a missing id, pagination past one page (criteria 4, 5).
+- Integration `apps/api/src/db/projects.int.test.ts`: against DynamoDB Local, put/get, list hides/shows archived and keeps newest-first order, archive then unarchive removes `archivedAt`, conditional failure on a missing id (criteria 4, 5). Pagination past a 1 MB page is not exercised.
 - Component `apps/web/src/components/ProjectList.test.tsx`: switch, buttons and marker (criteria 1 to 3).
 - E2E `e2e/project-archiving.spec.ts`: the full journey in a browser (criteria 1 to 3).
 
