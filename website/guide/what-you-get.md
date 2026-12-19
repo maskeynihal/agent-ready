@@ -1,0 +1,86 @@
+# What you get
+
+The kit comes in nine parts. You get all of them unless you choose otherwise with `--only` or `--skip`. Run `npx github:maskeynihal/agent-ready list` to see them.
+
+## `agents`: the brief and the skills
+
+| File                                    | What it's for                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `AGENTS.md`                             | The short brief every agent reads: project, commands, how to work, boundaries.                    |
+| `docs/inventory.md`                     | Libraries you use and what they replace; helpers that already exist and where.                    |
+| `docs/plans/`                           | Where the `feature-workflow` skill writes plans before coding.                                    |
+| `.agents/skills/feature-workflow/`      | Understand, plan (and wait for a yes), build test-first in thin slices, verify, prove.           |
+| `.agents/skills/fix-bug/`               | Reproduce with a failing test, explain the cause, fix it, check for the same bug elsewhere.      |
+| `.agents/skills/pr-proof/`              | Collect proof and blast radius and fill the PR template.                                         |
+
+Skills use the [Agent Skills](https://agentskills.io) format (`SKILL.md`).
+
+## `cursor`: rules, hooks and review rules for Cursor
+
+| File                             | What it's for                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `.cursor/rules/00-core.mdc`      | Always on: follow `AGENTS.md`, reuse first, small verified steps, what "done" means.              |
+| `.cursor/rules/typescript.mdc`   | For `*.ts(x)`: no `any`, schemas at trust boundaries, handle `undefined` from index access.       |
+| `.cursor/rules/react.mdc`        | For the web folder: hooks rules, the shared API client, tests by role and label.                  |
+| `.cursor/rules/api.mdc`          | For the API folder: validate at the edge, thin handlers, data access only through repositories.   |
+| `.cursor/rules/dynamodb.mdc`     | For the data layer: one table definition, key helpers, no `Scan` in request paths.                |
+| `.cursor/rules/testing.mdc`      | For tests: red then green, test behaviour, one journey per e2e test, never loosen a test.         |
+| `.cursor/hooks.json`, `hooks/`   | Format each edited file; run `verify:fast` when the agent stops and send failures back.           |
+| `.cursor/BUGBOT.md`              | What Bugbot should flag in review.                                                                 |
+
+## `claude`: the same for Claude Code
+
+| File                     | What it's for                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `CLAUDE.md`              | Imports `AGENTS.md`, and points Claude Code at the skills and rules.                     |
+| `.claude/settings.json`  | Hooks: format after each edit; on stop, run `verify:fast` and block the stop if it fails. |
+| `.claude/hooks/`         | The hook scripts.                                                                        |
+
+## `quality`: TypeScript, ESLint, Prettier
+
+- `tsconfig.base.json` with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` and more; separate configs for the API (`nodenext`) and the web app (`bundler`).
+- `eslint.config.mjs`: ESLint 10 flat config with typescript-eslint `strictTypeChecked`, React Hooks, SonarJS duplicate and complexity checks, banned imports, and the AWS SDK allowed only in the data layer.
+- Prettier.
+
+Scripts: `typecheck`, `lint`, `lint:fix`, `format`, `format:check`.
+
+## `tests`: Vitest
+
+`vitest.config.ts` with projects: `unit` (Node) and `web` (jsdom with Testing Library). Coverage thresholds start at 60% and [only go up](/reference/customising#coverage-ratchet).
+
+Scripts: `test`, `test:watch`, `test:cov`.
+
+## `dynamodb`: integration tests against DynamoDB Local
+
+- `test/dynamodb/global-setup.ts` starts DynamoDB Local once per run with Testcontainers, or uses `DYNAMODB_ENDPOINT` if you set it (CI, or `docker compose up`).
+- `test/dynamodb/helpers.ts`: `createTestTable()` gives each test file its own table, built from your real table definition, with `seed()` and `drop()`.
+- `docker-compose.yml` for local development.
+
+Script: `test:int`. Needs `tests`.
+
+## `e2e`: Playwright
+
+`playwright.config.ts` starts your API (`dev:api`, port 3000, `/health`) and web app (`dev:web`, port 5173), keeps a trace on retry and a screenshot on failure. `e2e/smoke.spec.ts` checks the home page loads with no console errors.
+
+Script: `test:e2e`.
+
+## `guards`: architecture, dead code, copy-paste, blast radius
+
+- `.dependency-cruiser.cjs`: no cycles, web never imports API code, shared packages never import apps, AWS SDK only in the data layer, app code never imports tests.
+- `knip.json`: unused files, exports and dependencies (workspace-aware).
+- `.jscpd.json`: fails above 3% duplicated code.
+- `scripts/blast-radius.sh`: a Markdown report for the current branch. [See an example](/guide/proof#blast-radius).
+
+Scripts: `lint:deps`, `knip`, `dup`, `blast-radius`.
+
+## `ci`: GitHub Actions and the PR template
+
+- `.github/workflows/ci.yml`: checks; unit and integration tests with coverage; e2e with the report uploaded; the blast-radius report in the job summary on pull requests.
+- `.github/pull_request_template.md`: before and after, proof, blast radius, reuse check.
+
+## The two scripts that tie it together
+
+- `verify:fast`: typecheck, lint, unit and React tests.
+- `verify`: `verify:fast`, then format, architecture rules, integration tests, dead code, duplication and e2e.
+
+Both only include the parts you installed.

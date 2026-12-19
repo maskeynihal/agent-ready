@@ -5,3 +5,5 @@ reports/
 test-results/
 playwright-report/
 .env*
+website/.vitepress/cache/
+website/.vitepress/dist/

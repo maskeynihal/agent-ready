@@ -14,6 +14,8 @@ npx github:maskeynihal/agent-ready init
 
 Run it at the root of your repo. It shows what it will change and asks before writing.
 
+Full guide: the docs site in [`website/`](website), published at https://maskeynihal.github.io/agent-ready/ once GitHub Pages is switched on.
+
 - [What you get](#what-you-get)
 - [Install](#install)
 - [After installing](#after-installing)
@@ -138,6 +140,10 @@ bash scripts/smoke-install.sh verify:fast   # install into a stripped copy of th
 `template/` holds the files that get copied. Tokens like `__API_DIR__` and `__RUN__` are filled
 in at install time, and lines between `# @if <part>` and `# @endif` are kept only when that
 part (or package manager) is chosen.
+
+## Docs site
+
+`website/` is a [VitePress](https://vitepress.dev) site: `cd website && npm install && npm run dev`. `.github/workflows/docs.yml` builds it on every change and publishes it to GitHub Pages from `main` once the repository variable `DEPLOY_DOCS` is `true` and Pages is set to deploy from GitHub Actions.
 
 ## Licence
 
