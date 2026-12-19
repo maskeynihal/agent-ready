@@ -1,0 +1,11 @@
+---
+description: How to write and run tests
+globs: "**/*.{test,spec}.{ts,tsx}"
+alwaysApply: false
+---
+- Red, then green: write the test, run it, see it fail for the right reason, then implement.
+- Test behaviour through the public interface, not private helpers or mock call counts.
+- Unit (`*.test.ts`): no network, no Docker. Mock HTTP with MSW, not by stubbing `fetch`.
+- Integration (`*.int.test.ts`): real DynamoDB Local via `createTestTable()` from `test/dynamodb/helpers.ts`; each file gets its own table.
+- E2E (`e2e/*.spec.ts`): one user journey per test; use roles and labels; no `waitForTimeout`.
+- Don't delete, skip or loosen an existing test to make a change pass. If a test is wrong, say so in the PR.

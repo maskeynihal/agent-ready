@@ -1,7 +1,55 @@
 import { defineConfig } from "vitest/config";
+import react from "@vitejs/plugin-react";
 
+// Projects: fast unit tests (node), React tests (jsdom) and, with DynamoDB,
+// integration tests (node + DynamoDB Local, started once per run).
 export default defineConfig({
   test: {
-    include: ["apps/api/src/**/*.test.ts", "packages/shared/src/**/*.test.ts"],
+    projects: [
+      {
+        test: {
+          name: "unit",
+          environment: "node",
+          include: ["apps/api/**/*.test.ts", "packages/*/src/**/*.test.ts", "scripts/**/*.test.ts"],
+          exclude: ["**/*.int.test.ts", "**/node_modules/**"],
+        },
+      },
+      {
+        plugins: [react()],
+        test: {
+          name: "web",
+          environment: "jsdom",
+          include: ["apps/web/**/*.test.{ts,tsx}"],
+          setupFiles: ["./test/setup-web.ts"],
+        },
+      },
+      {
+        test: {
+          name: "integration",
+          environment: "node",
+          include: ["**/*.int.test.ts"],
+          exclude: ["**/node_modules/**", "**/dist/**"],
+          globalSetup: ["./test/dynamodb/global-setup.ts"],
+          testTimeout: 30_000,
+          hookTimeout: 120_000,
+        },
+      },
+    ],
+    coverage: {
+      provider: "v8",
+      // Since Vitest 4 you must list what to measure, or untested files are invisible.
+      include: ["apps/web/src/**/*.{ts,tsx}", "apps/api/src/**/*.ts", "packages/*/src/**/*.ts"],
+      exclude: ["**/*.test.*", "**/*.d.ts", "**/main.{ts,tsx}"],
+      reporter: ["text-summary", "json-summary", "html"],
+      // Ratchet: start at today's numbers. autoUpdate raises them in this file whenever
+      // coverage goes up, so it can only go up. Commit the change with the PR.
+      thresholds: {
+        lines: 60,
+        functions: 60,
+        branches: 50,
+        statements: 60,
+        autoUpdate: (next) => Math.floor(next),
+      },
+    },
   },
 });
