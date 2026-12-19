@@ -48,6 +48,19 @@ describe("projects repository", () => {
     expect(active).not.toHaveProperty("archivedAt");
   });
 
+  it("updates a project and keeps its archived state", async () => {
+    const p = { ...project("Before", T1), archivedAt: T2 };
+    await repo.putProject(p);
+    const updated = await repo.updateProject(p.id, { name: "After", updatedAt: LATER });
+    expect(updated).toEqual({ ...p, name: "After", updatedAt: LATER });
+  });
+
+  it("refuses to update a project that does not exist", async () => {
+    await expect(
+      repo.updateProject(randomUUID(), { name: "Ghost", updatedAt: LATER }),
+    ).rejects.toThrow();
+  });
+
   it("refuses to archive a project that does not exist", async () => {
     await expect(
       repo.archiveProject(randomUUID(), { archivedAt: LATER, updatedAt: LATER }),
