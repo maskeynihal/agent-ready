@@ -1,0 +1,9 @@
+---
+description: Node API conventions
+globs: "apps/api/**/*.ts"
+alwaysApply: false
+---
+- Validate every request body, query and env var with a schema at the edge; inside, trust the types.
+- Handlers stay thin: parse -> call a service function -> map the result. Services hold the logic and have unit tests.
+- Data access only through repository modules in `apps/api/src/db/`. Handlers never import the AWS SDK.
+- Log with the shared logger, never `console.log`.

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [{ "command": ".cursor/hooks/format.sh", "timeout": 30 }],
+    "stop": [{ "command": ".cursor/hooks/verify-on-stop.sh", "timeout": 300, "loop_limit": 3 }]
+  }
+}
