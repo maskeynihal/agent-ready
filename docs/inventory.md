@@ -15,18 +15,18 @@ Add a line whenever you add something reusable. Keep entries to one line.
 
 ## Helpers already in the repo
 
-| Need                                  | Where                                         |
-| ------------------------------------- | --------------------------------------------- |
-| Shared schemas and types              | `packages/shared/src/schemas.ts`              |
-| Due-date helpers                      | `packages/shared/src/dates.ts`                |
-| Project archived check (`isArchived`) | `packages/shared/src/projects.ts`             |
-| Typed HTTP errors + error middleware  | `apps/api/src/lib/errors.ts`                  |
-| Body and query validation middleware  | `apps/api/src/lib/validate.ts`                |
-| DynamoDB keys                         | `apps/api/src/db/keys.ts`                     |
-| DynamoDB update expressions           | `apps/api/src/db/update-expression.ts`        |
-| Table definition                      | `apps/api/src/db/table.ts`                    |
-| API client (web)                      | `apps/web/src/api/client.ts`                  |
-| Data loading hook (web)               | `apps/web/src/hooks/useAsync.ts`              |
-| On/off toggle component               | `apps/web/src/components/ui/Switch.tsx`       |
-| Error message component               | `apps/web/src/components/ui/ErrorMessage.tsx` |
-| Test table for integration tests      | `test/dynamodb/helpers.ts`                    |
+| Need                                 | Where                                         |
+| ------------------------------------ | --------------------------------------------- |
+| Shared schemas and types             | `packages/shared/src/schemas.ts`              |
+| Due-date helpers                     | `packages/shared/src/dates.ts`                |
+| Is a project archived (`isArchived`) | `packages/shared/src/projects.ts`             |
+| Typed HTTP errors + error middleware | `apps/api/src/lib/errors.ts`                  |
+| Body and query validation middleware | `apps/api/src/lib/validate.ts`                |
+| DynamoDB keys                        | `apps/api/src/db/keys.ts`                     |
+| DynamoDB update expressions          | `apps/api/src/db/update-expression.ts`        |
+| Table definition                     | `apps/api/src/db/table.ts`                    |
+| API client (web)                     | `apps/web/src/api/client.ts`                  |
+| Data loading hook (web)              | `apps/web/src/hooks/useAsync.ts`              |
+| On/off toggle component              | `apps/web/src/components/ui/Switch.tsx`       |
+| Error message component              | `apps/web/src/components/ui/ErrorMessage.tsx` |
+| Test table for integration tests     | `test/dynamodb/helpers.ts`                    |
