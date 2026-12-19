@@ -1,0 +1,38 @@
+{
+  "name": "agent-ready",
+  "version": "0.1.0",
+  "description": "Make a TypeScript repo ready for AI coding agents: AGENTS.md, Cursor and Claude Code rules and hooks, strict checks, tests, and PRs that show proof and blast radius.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "agent-ready": "bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "template"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "agents",
+    "ai",
+    "cursor",
+    "claude-code",
+    "codex",
+    "agents-md",
+    "eslint",
+    "vitest",
+    "playwright",
+    "dynamodb"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maskeynihal/agent-ready.git"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "smoke": "bash scripts/smoke-install.sh"
+  }
+}

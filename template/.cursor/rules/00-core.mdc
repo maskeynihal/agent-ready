@@ -1,0 +1,9 @@
+---
+description: Core working rules for every task in this repo
+alwaysApply: true
+---
+- Follow @AGENTS.md. It lists the commands and boundaries.
+- Before writing a helper, check @docs/inventory.md and search the repo. Reuse first.
+- Small steps: change, run `__RUN__ verify:fast`, fix, repeat. Don't stack unverified changes.
+- "Done" means `__RUN__ verify` passed and you pasted its summary. If you could not run something, say so.
+- Never edit tests, lint config or tsconfig to make a failure go away unless the task asks for it.

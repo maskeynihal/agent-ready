@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    name: Installer tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - name: CLI runs
+        run: |
+          node bin/cli.mjs --help
+          node bin/cli.mjs list
+
+  example:
+    name: Example monorepo passes verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: examples/monorepo
+    services:
+      dynamodb:
+        image: amazon/dynamodb-local:latest
+        ports: ["8000:8000"]
+    env:
+      DYNAMODB_ENDPOINT: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: examples/monorepo/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify
+      - name: Build both deployables
+        run: npm run build
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: example-playwright-report
+          path: |
+            examples/monorepo/playwright-report/
+            examples/monorepo/test-results/
+          retention-days: 7
+
+  smoke:
+    name: Install into a plain monorepo, then verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      dynamodb:
+        image: amazon/dynamodb-local:latest
+        ports: ["8000:8000"]
+    env:
+      DYNAMODB_ENDPOINT: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Browsers for e2e
+        working-directory: examples/monorepo
+        run: npx --yes playwright@$(node -p 'require("./package.json").devDependencies["@playwright/test"].replace(/^\D+/, "")') install --with-deps chromium
+      - run: bash scripts/smoke-install.sh verify

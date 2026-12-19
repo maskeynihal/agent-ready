@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom"],
+    "types": ["node", "@testing-library/jest-dom/vitest"]
+  },
+  "include": ["*.ts", "*.mts", "__WEB_DIR__/*.config.ts", "__API_DIR__/*.config.ts", "test", "e2e", "scripts"]
+}

@@ -1,0 +1,11 @@
+---
+description: TypeScript conventions
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+- No `any`. Use `unknown` and narrow, or a schema (zod) at trust boundaries: HTTP input, env vars, DynamoDB items.
+- Prefer `type` imports (`import type`). The compiler uses `verbatimModuleSyntax`.
+- Index access can be `undefined` (`noUncheckedIndexedAccess`): handle it, don't `!` it.
+- Errors: throw the typed errors in `__API_DIR__/src/lib/errors.ts`; don't invent new error shapes.
+- Dates: use the date library in @docs/inventory.md, not hand-written formatting.
+- Keep modules deep: a small exported surface, private helpers stay unexported.

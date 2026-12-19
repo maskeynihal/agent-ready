@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  checks:
+    name: Typecheck, lint, format, architecture, dead code, duplication
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # @if pnpm
+      - uses: pnpm/action-setup@v6
+      # @endif
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: __PM__
+      - run: __INSTALL_CI__
+      - run: __RUN__ typecheck
+      - run: __RUN__ lint
+      - run: __RUN__ format:check
+      # @if guards
+      - run: __RUN__ lint:deps
+      - run: __RUN__ knip
+      - run: __RUN__ dup
+      # @endif
+
+  test:
+    name: Unit and integration tests with coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # @if dynamodb
+    services:
+      dynamodb:
+        image: amazon/dynamodb-local:latest
+        ports: ["8000:8000"]
+    env:
+      DYNAMODB_ENDPOINT: http://localhost:8000
+    # @endif
+    steps:
+      - uses: actions/checkout@v7
+      # @if pnpm
+      - uses: pnpm/action-setup@v6
+      # @endif
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: __PM__
+      - run: __INSTALL_CI__
+      - run: __RUN__ test:cov
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: |
+          node -e 'const t=require("./coverage/coverage-summary.json").total;console.log("| Metric | % |\n|---|---|\n"+["lines","statements","functions","branches"].map(k=>`| ${k} | ${t[k].pct} |`).join("\n"))' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+  # @if e2e
+
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # @if dynamodb
+    services:
+      dynamodb:
+        image: amazon/dynamodb-local:latest
+        ports: ["8000:8000"]
+    env:
+      DYNAMODB_ENDPOINT: http://localhost:8000
+    # @endif
+    steps:
+      - uses: actions/checkout@v7
+      # @if pnpm
+      - uses: pnpm/action-setup@v6
+      # @endif
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: __PM__
+      - run: __INSTALL_CI__
+      - run: __EXEC__ playwright install --with-deps chromium
+      - run: __RUN__ test:e2e
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+  # @endif
+  # @if guards
+
+  blast-radius:
+    name: Blast radius report
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # @if pnpm
+      - uses: pnpm/action-setup@v6
+      # @endif
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: __PM__
+      - run: __INSTALL_CI__
+      - name: Write report to the job summary
+        run: bash scripts/blast-radius.sh "origin/${{ github.base_ref }}" >> "$GITHUB_STEP_SUMMARY"
+  # @endif

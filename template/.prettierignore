@@ -1,0 +1,6 @@
+coverage
+playwright-report
+test-results
+dist
+package-lock.json
+pnpm-lock.yaml

@@ -1,0 +1,53 @@
+# Deploys only the API (Lambda + DynamoDB via AWS SAM), only when the API or the
+# shared package changes. The web app deploys separately through Vercel.
+# Off until you set the repository variable DEPLOY_API=true. See README.md.
+name: Deploy API
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - "packages/shared/**"
+      - "package-lock.json"
+
+permissions:
+  contents: read
+  id-token: write # to assume the AWS role with OIDC, no stored keys
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_API == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w apps/api
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Deploy
+        run: >
+          sam deploy
+          --template-file apps/api/template.yaml
+          --stack-name bookmarks-api
+          --capabilities CAPABILITY_IAM
+          --resolve-s3
+          --no-confirm-changeset
+          --no-fail-on-empty-changeset
+          --parameter-overrides WebOrigin=${{ vars.WEB_ORIGIN }}

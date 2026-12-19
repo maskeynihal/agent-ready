@@ -1,0 +1,10 @@
+{
+  "threshold": 3,
+  "minTokens": 50,
+  "minLines": 6,
+  "path": __SRC_DIRS_JSON__,
+  "ignore": ["**/*.test.*", "**/*.int.test.*", "**/node_modules/**", "**/dist/**"],
+  "reporters": ["console", "markdown"],
+  "output": "reports/jscpd",
+  "gitignore": true
+}
