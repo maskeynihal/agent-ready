@@ -125,7 +125,7 @@ including DynamoDB integration tests and Playwright.
 
 ## Before and after
 
-The same prompts, run on the same sample app with and without agent-ready: [results](https://maskeynihal.github.io/agent-ready/example/before-after) and draft PRs [#1 to #7](https://github.com/maskeynihal/agent-ready/pulls) (for comparison only, never merged).
+The same prompts, run on the same sample app with and without agent-ready: [results](https://maskeynihal.github.io/agent-ready/example/before-after) and pairs of draft PRs on the same base: archive projects [#8](https://github.com/maskeynihal/agent-ready/pull/8) / [#9](https://github.com/maskeynihal/agent-ready/pull/9), overdue bug [#10](https://github.com/maskeynihal/agent-ready/pull/10) / [#11](https://github.com/maskeynihal/agent-ready/pull/11) (for comparison only, never merged).
 
 ## Why it's built this way
 

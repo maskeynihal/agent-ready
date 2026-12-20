@@ -12,18 +12,64 @@ What does agent-ready actually change? We gave a coding agent the same prompts o
 
 ## See the changes on GitHub
 
-Every run is a draft pull request in this repository, so you can read each diff in full. They are for comparison only and will never be merged.
+Each prompt has a pair of draft pull requests in this repository. Both PRs in a pair start from the same commit on [`pair/base`](https://github.com/maskeynihal/agent-ready/tree/pair/base), the plain sample app, so the two diffs compare like for like. They are for comparison only and will never be merged.
 
-| | Without agent-ready | With agent-ready |
-| --- | --- | --- |
-| Starting point | [`compare/base-plain`](https://github.com/maskeynihal/agent-ready/tree/compare/base-plain) | [#1 Install agent-ready](https://github.com/maskeynihal/agent-ready/pull/1) |
-| Archive projects, run 1 | [#2](https://github.com/maskeynihal/agent-ready/pull/2) | [#4](https://github.com/maskeynihal/agent-ready/pull/4) |
-| Archive projects, run 2 | [#3](https://github.com/maskeynihal/agent-ready/pull/3) | [#5](https://github.com/maskeynihal/agent-ready/pull/5) |
-| Fix the overdue-today bug | [#6](https://github.com/maskeynihal/agent-ready/pull/6) | [#7](https://github.com/maskeynihal/agent-ready/pull/7) |
+| Prompt | Without agent-ready | With agent-ready | With the improved kit |
+| --- | --- | --- | --- |
+| Archive projects | [#8](https://github.com/maskeynihal/agent-ready/pull/8) | [#9](https://github.com/maskeynihal/agent-ready/pull/9) | [#13](https://github.com/maskeynihal/agent-ready/pull/13) |
+| Fix the overdue-today bug | [#10](https://github.com/maskeynihal/agent-ready/pull/10) | [#11](https://github.com/maskeynihal/agent-ready/pull/11) | |
 
-Each PR's description holds the prompt, how the run scored, and the PR description the agent wrote itself. Compare #2 with #4 to see the difference in proof.
+- **What the "with" PRs show:** the agent's own commits, replayed on the plain base. Installing the kit itself is [#1](https://github.com/maskeynihal/agent-ready/pull/1).
+- **What each PR description holds:** the prompt, how the run scored, and what was better, worse or no different than its twin. The PR description the agent wrote itself is the first comment.
+- **Earlier PRs:** #2 to #7 were the first layout and are closed without merging. Their branches (`compare/*`) are kept, including the second archive run on each side.
 
-**CI on GitHub.** The kit's own CI workflow runs on the "with agent-ready" PRs (the plain app has no CI). On all four, the typecheck, lint, architecture, dead-code, duplication, end-to-end and blast-radius jobs pass. The coverage job fails on all four, the starting point included, because the kit's 60% thresholds are above the sample app's starting coverage. On #4 it also shows 5 integration test failures. Those come from a kit issue, not from the agent's code: CI starts DynamoDB Local without `-sharedDb`, while local test runs use it, so a test that reaches the table through two clients with different regions passes locally but fails in CI (issue 13 below).
+## Pair by pair
+
+### Pair 1: archive projects ([#8](https://github.com/maskeynihal/agent-ready/pull/8) without the kit, [#9](https://github.com/maskeynihal/agent-ready/pull/9) with it)
+
+**Better with the kit**
+- **Tests at every level:** 17 unit and component tests against 11 unit tests, plus 5 DynamoDB integration tests and a Playwright journey. The run without the kit had no UI test.
+- **Correctness:** it follows DynamoDB's page key on the filtered list. The run without the kit could return a short list on real DynamoDB.
+- **Proof in the PR:** `verify` output, each test with what it proves, a blast-radius report and a rollback plan.
+- **Clean against the kit's lint:** no copied non-null assertions.
+
+**Went wrong with the kit**
+- **Slower:** 3 times slower, with 2.7 times the tool calls.
+- **Changes nobody asked for:** a coverage-threshold bump, a comment in `table.ts`, and stricter validation that turns a bad stored item into a 500.
+- **Fails in CI, passes locally:** its integration test failed in CI because the kit's CI ran DynamoDB Local without `-sharedDb`.
+- **Bent a rule:** the testing rule asked for MSW, which isn't installed.
+
+**No different:** the design, the helpers reused, and 8 of 8 on the hidden API check.
+
+### Pair 2: fix the overdue-today bug ([#10](https://github.com/maskeynihal/agent-ready/pull/10) without the kit, [#11](https://github.com/maskeynihal/agent-ready/pull/11) with it)
+
+- **Better with the kit:** the proof, with failing output in 3 time zones before the fix, the `verify` summary and a rollback plan.
+- **Went wrong with the kit:** about 60% slower, half as many tests (3 against 6), and a noisy blast-radius report (14 dependants through the shared index file, when 1 component calls the function).
+- **No different:** the fix itself. Both are correct on all 8 cases in 5 time zones, and both wrote the failing test first.
+
+## Self-improving prompts
+
+For each thing the kit should have done better, [#12](https://github.com/maskeynihal/agent-ready/pull/12) adds a prompt that makes agents report it and feeds the report back into the setup. That PR is open for review and not merged yet.
+
+| What went wrong | What #12 adds |
+| --- | --- |
+| Changes nobody asked for | "Stay in scope" in `AGENTS.md`, a scope check before each commit, and "Changes outside the request" in the PR |
+| Heavy process on small tasks | "Size the process to the task": a bug or a 1–2 file change needs no plan file and one `verify` at the end |
+| Copying old patterns that break a rule | "Follow the rules, not the code next to you" |
+| Passes locally, fails in CI | A retro question about anything that depends on your machine, and CI now starts DynamoDB Local with `-sharedDb` |
+| Rules that don't fit the repo (MSW, tsconfig flags) | The `retro` skill: after every task the agent logs what was missing, wrong or bent in `docs/agent-retros.md` and proposes a diff |
+| The same mistakes repeating | The `improve-setup` skill: every couple of weeks it turns retros and review comments into one reviewed PR of fixes |
+
+**Did they work?** One rerun of the archive prompt with #12's kit is [#13](https://github.com/maskeynihal/agent-ready/pull/13).
+- **Better:**
+  - It made no changes outside the request.
+  - It reverted the coverage-threshold bump.
+  - It avoided the old non-null pattern.
+  - Its retro named 6 places where the rules don't match this repo, with a proposed diff. The two most useful fixes went straight into #12.
+- **Worse:** it didn't paginate the filtered list, reading "stay in scope" as a reason to leave the gap. #12 now says that scope never excuses breaking a rule in code you change.
+- **No different:** speed, at 7.1 minutes against 6.5.
+
+One rerun is a small sample. The retro log is meant to show over many tasks whether the prompts keep helping.
 
 ## How it was tested
 
