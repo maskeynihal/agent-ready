@@ -24,14 +24,15 @@ export async function getProject(id: string): Promise<Project | undefined> {
   return res.Item ? (stripKeys(res.Item) as Project) : undefined;
 }
 
-/** Newest first. */
-export async function listProjects(): Promise<Project[]> {
+/** Newest first. Archived projects (with an archivedAt) are left out unless includeArchived. */
+export async function listProjects({ includeArchived = false } = {}): Promise<Project[]> {
   const res = await db.send(
     new QueryCommand({
       TableName: TABLE,
       IndexName: "GSI1",
       KeyConditionExpression: "GSI1PK = :pk",
       ExpressionAttributeValues: { ":pk": "PROJECTS" },
+      ...(includeArchived ? {} : { FilterExpression: "attribute_not_exists(archivedAt)" }),
       ScanIndexForward: false,
     }),
   );
@@ -52,4 +53,34 @@ export async function updateProject(
     }),
   );
   return stripKeys(res.Attributes!) as Project;
+}
+
+/**
+ * Archives (archivedAt set) or unarchives (archivedAt undefined: the attribute is removed)
+ * a project, and sets updatedAt. Fails with ConditionalCheckFailedException if it doesn't exist.
+ */
+export async function setProjectArchivedAt(
+  id: string,
+  archivedAt: string | undefined,
+  updatedAt: string,
+): Promise<Project> {
+  const res = await db.send(
+    new UpdateCommand({
+      TableName: TABLE,
+      Key: keys.project(id),
+      ...(archivedAt
+        ? {
+            UpdateExpression: "SET archivedAt = :archivedAt, updatedAt = :updatedAt",
+            ExpressionAttributeValues: { ":archivedAt": archivedAt, ":updatedAt": updatedAt },
+          }
+        : {
+            UpdateExpression: "SET updatedAt = :updatedAt REMOVE archivedAt",
+            ExpressionAttributeValues: { ":updatedAt": updatedAt },
+          }),
+      ConditionExpression: "attribute_exists(PK)",
+      ReturnValues: "ALL_NEW",
+    }),
+  );
+  if (!res.Attributes) throw new Error(`setProjectArchivedAt: no item returned for ${id}`);
+  return stripKeys(res.Attributes) as Project;
 }
