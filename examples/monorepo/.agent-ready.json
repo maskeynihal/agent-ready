@@ -1,16 +1,6 @@
 {
   "version": "0.1.0",
-  "parts": [
-    "agents",
-    "cursor",
-    "claude",
-    "quality",
-    "tests",
-    "dynamodb",
-    "e2e",
-    "guards",
-    "ci"
-  ],
+  "parts": ["agents", "cursor", "claude", "quality", "tests", "dynamodb", "e2e", "guards", "ci"],
   "packageManager": "npm",
   "web": "apps/web",
   "api": "apps/api",
