@@ -51,13 +51,14 @@ export default defineConfig({
       ],
       exclude: ["**/*.test.*", "**/*.d.ts", "**/main.{ts,tsx}"],
       reporter: ["text-summary", "json-summary", "html"],
-      // Ratchet: start at today's numbers. autoUpdate raises them in this file whenever
-      // coverage goes up, so it can only go up. Commit the change with the PR.
+      // Ratchet: starts at 0 so CI is green on day one, whatever your coverage is today.
+      // Run `test:cov` once and commit: autoUpdate raises these to today's numbers, and from
+      // then on they can only go up. Commit threshold changes in their own commit.
       thresholds: {
-        lines: 60,
-        functions: 60,
-        branches: 50,
-        statements: 60,
+        lines: 0,
+        functions: 0,
+        branches: 0,
+        statements: 0,
         autoUpdate: (next) => Math.floor(next),
       },
     },

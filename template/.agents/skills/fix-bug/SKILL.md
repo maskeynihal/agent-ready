@@ -11,3 +11,6 @@ description: Reproduce a bug with a failing test, fix it, and prove the fix. Use
 4. Run the new test (now green), then `__RUN__ verify:fast`, then `__RUN__ verify`.
 5. Search for the same pattern elsewhere (`rg`). List other places at risk; fix them only if asked.
 6. Use the `pr-proof` skill. Include the failing output from step 1 and the passing output from step 4.
+7. Finish with the `retro` skill. For a small fix, a one-line entry is fine.
+
+Keep it light: a bug fix needs no plan file, and one full `__RUN__ verify` at the end is enough.

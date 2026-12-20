@@ -40,6 +40,16 @@
 - [ ] I checked `docs/inventory.md` and the repo before writing new helpers.
 - New dependencies or helpers, and why existing ones didn't fit:
 
+## Changes outside the request
+
+<!-- Every file or behaviour change the request didn't need, and why. "None" is the goal. -->
+
+- None
+
+## Retro
+
+<!-- Agents: from the retro skill. What slowed you down or went wrong, and the one change to AGENTS.md, a rule, a skill or the inventory that would have helped. Also added to docs/agent-retros.md. -->
+
 ## Notes for the reviewer
 
 <!-- Anything unsure, untested, or worth a close look. Say if an AI agent wrote most of this. -->

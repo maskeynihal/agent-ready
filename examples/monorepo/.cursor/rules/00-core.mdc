@@ -7,3 +7,5 @@ alwaysApply: true
 - Small steps: change, run `npm run verify:fast`, fix, repeat. Don't stack unverified changes.
 - "Done" means `npm run verify` passed and you pasted its summary. If you could not run something, say so.
 - Never edit tests, lint config or tsconfig to make a failure go away unless the task asks for it.
+- Stay in scope: no drive-by refactors or threshold bumps. List anything outside the request in the PR.
+- Last step of every task: the `retro` skill (`.agents/skills/retro/SKILL.md`). Propose setup fixes; don't apply them unasked.

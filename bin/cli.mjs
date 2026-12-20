@@ -71,7 +71,11 @@ function printPlan(plan) {
     "Keep your scripts (ours differ, see --force)",
     plan.scripts.filter((s) => s.action === "keep").map((s) => `${s.name}: yours "${s.existing}", ours "${s.value}"`),
   );
-  section("Add dev dependencies", plan.devDependencies.map((d) => `${d.name}@${d.range}`));
+  section("Add dev dependencies", plan.devDependencies.filter((d) => !d.upgradeFrom).map((d) => `${d.name}@${d.range}`));
+  section(
+    "Upgrade dev dependencies",
+    plan.devDependencies.filter((d) => d.upgradeFrom).map((d) => `${d.name}: ${d.upgradeFrom} -> ${d.range}`),
+  );
   section("Add to .gitignore", plan.gitignore);
   if (plan.warnings.length) {
     console.log("\nCheck");

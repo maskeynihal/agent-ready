@@ -119,6 +119,29 @@ describe("choosing parts", () => {
     assert.equal(pkgOf(dir).scripts.verify, undefined);
   });
 
+  it("a partial re-run with --force keeps every check in verify", () => {
+    const dir = basicRepo();
+    applyPlan(makePlan({ target: dir }));
+    const before = pkgOf(dir).scripts;
+    applyPlan(makePlan({ target: dir, only: "tests,dynamodb", force: true }));
+    const after = pkgOf(dir).scripts;
+    assert.equal(after.verify, before.verify);
+    assert.equal(after["verify:fast"], before["verify:fast"]);
+    assert.match(after.verify, /test:e2e/);
+  });
+
+  it("upgrades an old Vitest instead of leaving a clash npm refuses", () => {
+    const dir = scratch({
+      "package.json": { name: "demo", devDependencies: { vitest: "^3.2.4" } },
+      "apps/web/x": "",
+      "apps/api/x": "",
+    });
+    const plan = makePlan({ target: dir });
+    const vitest = plan.devDependencies.find((d) => d.name === "vitest");
+    assert.ok(vitest && vitest.upgradeFrom === "^3.2.4");
+    assert.ok(plan.warnings.some((w) => /Upgrading vitest/.test(w)));
+  });
+
   it("rejects unknown parts and missing requirements", () => {
     const dir = basicRepo();
     assert.throws(() => makePlan({ target: dir, only: "agents,nope" }), /Unknown --only part/);

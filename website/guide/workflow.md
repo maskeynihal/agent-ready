@@ -22,13 +22,13 @@ Ask for work through a skill and the agent follows the same steps every time.
 
 ### `feature-workflow`
 
-For anything touching more than two files.
+For anything touching more than two files. A bug or a one- or two-file change skips it: test first, change, then one `verify` at the end.
 
 1. **Understand.** Restate the goal, list what's out of scope, find the code involved and existing helpers. Ask only what the code can't answer.
-2. **Plan.** Write `docs/plans/<date>-<slug>.md` with acceptance criteria, files to change, helpers to reuse, any data or index change, the tests that prove each criterion, and the blast radius. Then **stop and wait for approval**.
-3. **Build in slices, test first.** For each slice: write the failing test, see it fail for the right reason, make it pass, run `verify:fast`, commit.
+2. **Plan.** Write `docs/plans/<date>-<slug>.md` with acceptance criteria, files to change, helpers to reuse, any data or index change, the tests that prove each criterion, and the blast radius. Then **stop and wait for approval**, unless you said not to wait; then the plan's decisions go at the top of the PR.
+3. **Build in slices, test first.** For each slice: write the failing test, see it fail for the right reason, make it pass, run `verify:fast`, check that every changed file serves the slice, commit.
 4. **Verify** the whole change with `verify`.
-5. **Prove it** with `pr-proof`.
+5. **Prove it** with `pr-proof`, then run `retro`.
 
 In Cursor: `/feature-workflow add tags to bookmarks`. In other agents, ask it to use the `feature-workflow` skill.
 
@@ -43,7 +43,36 @@ In Cursor: `/feature-workflow add tags to bookmarks`. In other agents, ask it to
 
 ### `pr-proof`
 
-Fills the PR template with evidence. See [proof and blast radius](/guide/proof).
+Fills the PR template with evidence. See [proof and blast radius](/guide/proof). It also asks the agent to list every change the request didn't need under "Changes outside the request", and to flag behaviour changes to existing code.
+
+## Self-improving prompts
+
+The setup should get better each time an agent uses it, so two skills close the loop.
+
+### `retro`
+
+This is the last step of every task. The agent answers seven short questions:
+- which instructions it bent or skipped;
+- which were missing or wrong for this repo;
+- what passed locally but could fail in CI;
+- what it changed outside the request;
+- whether the process was the right size;
+- which old patterns it copied that break a rule;
+- which tools needed a workaround.
+
+It appends the answers to `docs/agent-retros.md` and proposes one concrete change to `AGENTS.md`, a rule, a skill or the inventory, in the PR's "Retro" section. It doesn't apply the change itself: agent files stay human-reviewed.
+
+### `improve-setup`
+
+Run it every couple of weeks, or when you ask. It reads the retros, review comments on agent PRs and CI failures. It groups the problems by cause, ranks them by how often they happened, and opens one PR with the smallest fixes. A check beats advice, and one precise line beats a paragraph. It marks the retros it used as applied, so the next run starts fresh.
+
+These came out of the [before-and-after test](/example/before-after), where the kit's runs:
+- made changes nobody asked for;
+- were slow on a small bug;
+- wrote a test that passed locally and failed in CI;
+- worked around a rule that asked for a tool the repo didn't have.
+
+Each of those is now a retro question, and the fixes go back into the setup.
 
 ## The hooks
 
