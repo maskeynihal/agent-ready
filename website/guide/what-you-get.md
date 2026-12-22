@@ -83,7 +83,7 @@ Scripts: `lint:deps`, `knip`, `dup`, `blast-radius`, `guard`.
 
 - `evals/tasks.json`: past tasks (a base commit, the original request, a check that proves it done, the files it may touch), split into `dev` and `holdout`. Empty until you add some.
 - `evals/checks/<task>/`: the hidden checks, copied in only while a run is scored.
-- `scripts/agent-eval.mjs`: `prepare` a run in its own git worktree with the setup under test, `score` it (hidden check, `verify`, guard, files out of scope, minutes, tokens), and `compare` two setups over three trials each.
+- `scripts/agent-eval.mjs`: `prepare` a run in a new repository without this one's history, with the setup under test, `score` it (hidden check, `verify`, guard, files out of scope, minutes, tokens), and `compare` two setups over three trials each.
 - `evals/README.md`: how to pick tasks and read the results.
 
 Script: `agent-eval`. The `eval-setup` skill walks through it. [Why it exists](/guide/harness-lessons).
@@ -98,6 +98,7 @@ Script: `agent-eval`. The `eval-setup` skill walks through it. [Why it exists](/
 
 - `scripts/factory.mjs`: checks a task is ready, builds it in rounds, gates it, has it reviewed and opens a draft pull request. It never merges.
 - `factory/config.json`, `factory/build.md`, `factory/review.md`: the limits, protected paths, agent commands and prompts.
+- `factory/sandbox.sh`, `factory/proxy.mjs`: on GitHub, keep the agent and new code to their own user and to the model's API.
 - `.agents/skills/factory-spec/`: turns an idea into small tasks the factory can build.
 - `.github/ISSUE_TEMPLATE/factory-task.yml` and `.github/workflows/factory.yml`: the task form, and the workflow. It does nothing until you set `FACTORY_ENABLED`.
 

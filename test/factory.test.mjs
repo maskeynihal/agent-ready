@@ -2,11 +2,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
+import tls from "node:tls";
 import { fileURLToPath } from "node:url";
 import { doctor } from "../lib/doctor.mjs";
+import { createProxy, parseHosts } from "../template/factory/proxy.mjs";
 import { applyConditions, applyPlan, makePlan } from "../lib/install.mjs";
 
 const ID = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
@@ -343,6 +347,60 @@ describe("factory: the GitHub steps", { skip: process.platform === "win32" }, ()
   });
 });
 
+describe("factory: the way out of the build job", () => {
+  // A TLS greeting is sent before any certificate is needed, so plain sockets are enough.
+  const listen = (server) => new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server.address().port)));
+  async function visit({ connect, servername }) {
+    let received = 0;
+    const upstream = net.createServer((s) => {
+      s.on("error", () => undefined);
+      s.on("data", (d) => {
+        received += d.length;
+        s.destroy();
+      });
+    });
+    const port = await listen(upstream);
+    const refused = [];
+    const proxy = createProxy(parseHosts(`localhost:${port}`), (line) => refused.push(line));
+    const proxyPort = await listen(proxy);
+    const target = connect ?? `localhost:${port}`;
+    const status = await new Promise((ok) => {
+      const req = http.request({ port: proxyPort, host: "127.0.0.1", method: "CONNECT", path: target });
+      req.on("connect", (res, socket) => {
+        if (res.statusCode !== 200) return ok(res.statusCode);
+        if (servername === null) socket.write("GET / HTTP/1.1\r\n\r\n");
+        else tls.connect({ socket, servername }).on("error", () => undefined);
+        socket.on("error", () => undefined);
+        socket.on("close", () => ok(200));
+      });
+      req.end();
+    });
+    upstream.close();
+    proxy.close();
+    return { status, received, refused };
+  }
+  it("lets a listed host through", async () => {
+    const res = await visit({ servername: "localhost" });
+    assert.ok(res.received > 100, "the greeting reached the host");
+    assert.deepEqual(res.refused, []);
+  });
+  it("refuses other hosts and ports", async () => {
+    assert.equal((await visit({ connect: "example.com:443" })).status, 403);
+    assert.equal((await visit({ connect: "localhost:22" })).status, 403);
+  });
+  it("refuses a listed host used as cover for another site, and anything that isn't TLS", async () => {
+    const cover = await visit({ servername: "evil.example" });
+    assert.equal(cover.received, 0);
+    assert.match(cover.refused[0], /evil\.example/);
+    assert.equal((await visit({ servername: null })).received, 0);
+  });
+  it("won't touch a machine that isn't a throwaway runner", { skip: process.platform === "win32" }, () => {
+    const res = run("bash", [path.join(TEMPLATE, "factory/sandbox.sh"), "build"], tmp(), { RUNNER_ENVIRONMENT: "self-hosted" });
+    assert.equal(res.status, 2);
+    assert.match(res.stderr, /only runs on GitHub-hosted runners/);
+  });
+});
+
 describe("factory: installing it", () => {
   const install = (options) => {
     const dir = tmp();
@@ -392,6 +450,8 @@ describe("factory: installing it", () => {
       assert.doesNotMatch(job(name), /: write|GH_TOKEN|github\.token/);
       assert.match(job(name), /persist-credentials: false/);
     }
+    assert.match(job("gate"), /trusted\/factory\/sandbox\.sh" gate/);
+    assert.match(job("build"), /run: bash factory\/sandbox\.sh build/);
     for (const name of ["admit", "gate", "publish", "handoff"]) assert.doesNotMatch(job(name), /API_KEY/);
     assert.doesNotMatch(job("publish"), /INSTALL_CI|npm|verify/);
     // Issue text must never be pasted into a script.

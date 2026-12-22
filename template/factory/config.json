@@ -3,6 +3,7 @@
   "agents": {
     "claude": {
       "secret": "ANTHROPIC_API_KEY",
+      "hosts": ["api.anthropic.com"],
       "setup": "npm install --global @anthropic-ai/claude-code",
       "build": [
         "claude",
@@ -35,6 +36,7 @@
     },
     "codex": {
       "secret": "CODEX_API_KEY",
+      "hosts": ["api.openai.com"],
       "setup": "npm install --global @openai/codex",
       "build": ["codex", "exec", "--sandbox", "workspace-write", "--ephemeral", "-"],
       "review": ["codex", "exec", "--sandbox", "read-only", "--ephemeral", "-"]

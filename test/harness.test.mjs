@@ -419,7 +419,7 @@ describe("agent-eval", () => {
       "evals/tasks.json": {
         verify: "true",
         install: "true",
-        worktrees: ".evals-wt",
+        runDir: ".evals-wt",
         trials: 1,
         minDelta: 10,
         tasks: [{ id: "fix-sum", split: "dev", base: "HEAD", prompt: "sum subtracts", check: "node check.mjs", scope: ["src/**"] }],
@@ -435,12 +435,13 @@ describe("agent-eval", () => {
     return dir;
   }
   const evalCmd = (dir, ...args) => run("node", [EVAL, ...args], dir);
+  const runDir = (dir, name) => JSON.parse(fs.readFileSync(path.join(dir, `evals/runs/${name}.json`), "utf8")).dir;
 
   it("prepares a run without the hidden checks, then scores it", () => {
     const dir = evalRepo();
     const prep = evalCmd(dir, "prepare", "fix-sum", "--label", "current", "--trial", "1", "--no-install");
     assert.equal(prep.status, 0, prep.stderr);
-    const wt = path.join(dir, ".evals-wt", "fix-sum__current__t1");
+    const wt = runDir(dir, "fix-sum__current__t1");
     assert.ok(!fs.existsSync(path.join(wt, "evals")), "checks must be hidden from the agent");
     assert.equal(fs.readFileSync(path.join(wt, "AGENTS.md"), "utf8"), "# new brief\n", "current setup applied");
     write(wt, { "src/sum.ts": "export const sum = (a: number, b: number) => a + b;\n", "README.md": "x\n" });
@@ -453,10 +454,50 @@ describe("agent-eval", () => {
     assert.ok(!fs.existsSync(path.join(wt, "check.mjs")), "check removed after scoring");
   });
 
+  it("leaves the agent no way back to the checks or the solution through git or the environment", () => {
+    const dir = evalRepo();
+    write(dir, { "src/sum.ts": "export const sum = (a: number, b: number) => a + b; // solution\n", ".agents/skills/new/SKILL.md": "new\n" });
+    commit(dir, "the real fix");
+    const solution = run("git", ["rev-parse", "HEAD"], dir).stdout.trim();
+    const agent = path.join(dir, "..", `agent-${path.basename(dir)}.mjs`);
+    fs.writeFileSync(agent, 'import fs from "node:fs"; fs.writeFileSync("seen.json", JSON.stringify(process.env));\n');
+    const res = run("node", [EVAL, "prepare", "fix-sum", "--label", "candidate", "--no-install", "--agent", `node ${fs.realpathSync(agent)}`], dir, {
+      env: { ...GIT_ENV, INIT_CWD: fs.realpathSync(dir), PATH: `${fs.realpathSync(dir)}/node_modules/.bin:${process.env.PATH}` },
+    });
+    assert.equal(res.status, 0, res.stderr);
+    const wt = runDir(dir, "fix-sum__candidate__t1");
+    const inRun = (...args) => run("git", args, wt);
+    assert.equal(inRun("rev-list", "--all", "--count").stdout.trim(), "1");
+    assert.equal(inRun("remote").stdout, "");
+    assert.notEqual(inRun("cat-file", "-e", solution).status, 0, "the solution must not be reachable");
+    assert.notEqual(inRun("show", "main:evals/checks/fix-sum/check.mjs").status, 0);
+    assert.doesNotMatch(inRun("log", "--format=%an %s", "main").stdout + wt.split(".evals-wt")[1], /eval|candidate|fix-sum/);
+    assert.doesNotMatch(fs.readFileSync(path.join(wt, "seen.json"), "utf8"), new RegExp(`${path.basename(dir)}/node_modules|INIT_CWD`));
+    assert.match(fs.readFileSync(path.join(wt, "src/sum.ts"), "utf8"), /a - b/);
+    assert.ok(fs.existsSync(path.join(wt, ".agents/skills/new/SKILL.md")), "candidate setup applied");
+  });
+
+  it("tests exactly the setup it was given, without leftovers from the task's base", () => {
+    const dir = evalRepo();
+    write(dir, { ".agents/skills/old/SKILL.md": "old\n", "bin/x.sh": "#!/bin/sh\n" });
+    fs.chmodSync(path.join(dir, "bin/x.sh"), 0o755);
+    commit(dir, "old skill");
+    const tasks = JSON.parse(fs.readFileSync(path.join(dir, "evals/tasks.json"), "utf8"));
+    tasks.tasks[0].base = run("git", ["rev-parse", "HEAD"], dir).stdout.trim();
+    write(dir, { "evals/tasks.json": tasks, ".agents/skills/old/SKILL.md": null, ".agents/skills/new/SKILL.md": "new\n" });
+    commit(dir, "replace the skill");
+    assert.equal(evalCmd(dir, "prepare", "fix-sum", "--label", "x", "--no-install").status, 0);
+    const wt = runDir(dir, "fix-sum__x__t1");
+    assert.ok(!fs.existsSync(path.join(wt, ".agents/skills/old/SKILL.md")));
+    assert.ok(fs.existsSync(path.join(wt, ".agents/skills/new/SKILL.md")));
+    if (process.platform !== "win32") assert.ok(fs.statSync(path.join(wt, "bin/x.sh")).mode & 0o100);
+    assert.match(evalCmd(dir, "prepare", "fix-sum", "--label", "x", "--no-install").stderr, /already prepared/);
+  });
+
   it("runs a setup with no agent files, and scores an untouched run as no-change", () => {
     const dir = evalRepo();
     assert.equal(evalCmd(dir, "prepare", "fix-sum", "--label", "none", "--setup", "none", "--no-install").status, 0);
-    assert.ok(!fs.existsSync(path.join(dir, ".evals-wt/fix-sum__none__t1/AGENTS.md")));
+    assert.ok(!fs.existsSync(path.join(runDir(dir, "fix-sum__none__t1"), "AGENTS.md")));
     evalCmd(dir, "score", "fix-sum", "--label", "none", "--trial", "1");
     const result = JSON.parse(fs.readFileSync(path.join(dir, "evals/results.jsonl"), "utf8").trim());
     assert.equal(result.outcome, "no-change");
