@@ -9,6 +9,7 @@ npx github:maskeynihal/agent-ready <command> [folder] [options]
 | Command  | What it does                                            |
 | -------- | ------------------------------------------------------- |
 | `init`   | Plan and install the kit into `folder` (default: `.`).  |
+| `doctor` | Check that the agent setup in `folder` is wired up. Exits 1 if not. |
 | `list`   | List the parts you can choose.                          |
 | `help`   | Show the help.                                          |
 
@@ -29,7 +30,25 @@ npx github:maskeynihal/agent-ready <command> [folder] [options]
 
 ## Parts
 
-`agents`, `cursor`, `claude`, `quality`, `tests`, `dynamodb`, `e2e`, `guards`, `ci`. See [what you get](/guide/what-you-get). `dynamodb` needs `tests`.
+`agents`, `cursor`, `claude`, `quality`, `tests`, `dynamodb`, `e2e`, `guards`, `evals`, `ci`. See [what you get](/guide/what-you-get). `dynamodb` needs `tests`.
+
+## `doctor`
+
+```bash
+npx github:maskeynihal/agent-ready doctor [folder]
+```
+
+Checks the wiring, the way a test catches a broken import. An agent setup that is wired wrong still runs; agents just do worse, and nobody notices. It fails if:
+
+- a file the agents read (`AGENTS.md`, `CLAUDE.md`, skills, rules, hooks, workflows) names a script that `package.json` doesn't have;
+- there is no `verify`, or `verify` skips a check script the repo has (`typecheck`, `lint`, `test`, `guard`, `format:check`, `lint:deps`, `test:int`, `knip`, `dup`, `test:e2e`);
+- a hook in `.claude/settings.json` or `.cursor/hooks.json` points at a missing or non-executable script;
+- `CLAUDE.md` doesn't import `@AGENTS.md`;
+- a skill has no `SKILL.md`, or its `name` doesn't match its folder, or it has no description;
+- an installed file still has a template token or `@if` marker;
+- `evals/tasks.json` isn't valid, or a task lacks `id`, `base`, `prompt` or `check`.
+
+It warns about the placeholder project paragraph, an `AGENTS.md` over 150 lines, and an eval task list that's still empty. Run it after editing agent files; `improve-setup` does.
 
 ## What it never does
 

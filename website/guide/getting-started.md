@@ -22,7 +22,7 @@ It prints what it would do, and writes nothing:
 agent-ready 0.1.0 -> .
   package manager: npm (workspaces)
   web: apps/web   api: apps/api
-  parts: agents, cursor, claude, quality, tests, dynamodb, e2e, guards, ci
+  parts: agents, cursor, claude, quality, tests, dynamodb, e2e, guards, evals, ci
 
 Create (41)
   .agents/skills/feature-workflow/SKILL.md

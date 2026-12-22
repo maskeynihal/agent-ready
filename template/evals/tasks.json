@@ -1,0 +1,8 @@
+{
+  "verify": "__RUN__ verify",
+  "install": "__INSTALL_CI__",
+  "checksDir": "evals/checks",
+  "trials": 3,
+  "minDelta": 10,
+  "tasks": []
+}

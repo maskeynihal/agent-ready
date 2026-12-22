@@ -1,0 +1,8 @@
+{
+  "verify": "npm run verify",
+  "install": "npm ci",
+  "checksDir": "evals/checks",
+  "trials": 3,
+  "minDelta": 10,
+  "tasks": []
+}

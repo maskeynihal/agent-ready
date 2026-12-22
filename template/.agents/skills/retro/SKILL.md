@@ -9,6 +9,8 @@ The agent setup in this repo should get better with every task. You are the one 
 
 ## 1. Look back (answer each in one line, or "none")
 
+- **Outcome:** one of `done` (verify passed and the PR proof is written), `not landed` (you stopped before verify passed or without the proof), `wrong` (checks passed but review or a later test showed it was wrong), `broke something` (something outside the change stopped working), `stuck` (you repeated a fix that didn't work, or ran out of time). Be honest: these counts decide what gets fixed first.
+
 - **Missed instructions:** which rule or skill step did you skip or bend, and why? (For example: the plan said wait for approval, but you were told not to.)
 - **Missing or wrong instructions:** what did you have to work out that the setup should have told you? Which instruction was wrong for this repo? (For example: the testing rule asks for MSW, but MSW isn't installed.)
 - **Local passed, CI would fail:** anything that passes on your machine but depends on your machine: ports, credentials, regions, DynamoDB Local flags, browsers.
@@ -24,6 +26,7 @@ Append one entry to `docs/agent-retros.md`, newest at the bottom, in this shape:
 ```markdown
 ## <yyyy-mm-dd> <branch or task, a few words>
 
+- Outcome: done | not landed | wrong | broke something | stuck
 - Missed: ...
 - Missing or wrong: ...
 - CI risk: ...

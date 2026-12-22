@@ -35,12 +35,13 @@ The kit is split into parts. You get all of them unless you choose otherwise.
 | `tests`    | Vitest projects for unit tests (node) and React tests (jsdom, Testing Library), coverage that can only go up                                                  |
 | `dynamodb` | DynamoDB Local for integration tests (Testcontainers, or docker compose / a CI service), a fresh table per test file built from your real table definition    |
 | `e2e`      | Playwright config that starts your API and web app, traces and screenshots as proof                                                                            |
-| `guards`   | dependency-cruiser architecture rules, knip (unused files, exports, dependencies), jscpd (copy-paste), and a blast-radius report for each branch             |
+| `guards`   | dependency-cruiser architecture rules, knip (unused files, exports, dependencies), jscpd (copy-paste), a guard that fails when a branch weakens a check, and a blast-radius report for each branch |
+| `evals`    | Past tasks with hidden checks and `scripts/agent-eval.mjs`, to measure a change to the agent setup on real work before keeping it                              |
 | `ci`       | GitHub Actions: checks, tests with coverage, e2e with the report uploaded, blast radius in the job summary; a PR template that asks for proof               |
 
 All of it ends in two scripts:
 
-- `verify:fast`: typecheck, lint, unit tests. The agent's inner loop, and what the stop hooks run.
+- `verify:fast`: typecheck, lint, unit tests, guard. The agent's inner loop, and what the stop hooks run.
 - `verify`: everything. An agent's work is "done" when this passes and it pasted the summary.
 
 ## Install
@@ -60,6 +61,9 @@ npx github:maskeynihal/agent-ready init --skip dynamodb,e2e
 
 # list the parts
 npx github:maskeynihal/agent-ready list
+
+# check the agent setup is wired up (scripts, hooks, skills, verify)
+npx github:maskeynihal/agent-ready doctor
 ```
 
 | Option           | What it does                                                         |
@@ -132,6 +136,7 @@ The same prompts, run on the same sample app with and without agent-ready: [resu
 - **One brief, many agents.** `AGENTS.md` is read by most agents; `CLAUDE.md` imports it; Cursor rules stay short and point back to it. Skills use the Agent Skills format (`SKILL.md` in `.agents/skills/`), which Cursor and Codex load; `CLAUDE.md` points Claude Code at them.
 - **Checks over instructions.** A rule an agent can skim past is weaker than a lint error. The kit puts the important rules (no `any`, AWS SDK only in the data layer, no duplicated functions, web never imports API code) into ESLint and dependency-cruiser, so the stop hook sends the agent back until they pass.
 - **Reuse first.** The inventory, banned imports and copy-paste detection all push towards the code you already have.
+- **Measure the setup like code.** Agents aren't deterministic and a rule that sounds right can make them worse. `guard` closes the shortcuts, `doctor` checks the wiring, and `agent-eval` keeps a setup change only if it wins on past tasks by more than the noise. See [lessons from harness optimisation](https://maskeynihal.github.io/agent-ready/guide/harness-lessons).
 - **Proof, not claims.** The PR template and `pr-proof` skill ask for command output, the tests that prove each change, screenshots or traces, and the blast radius: which modules depend on what changed, which tests cover it, and which sensitive areas it touched.
 
 ## Developing agent-ready

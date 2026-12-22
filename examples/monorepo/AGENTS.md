@@ -17,11 +17,12 @@ It is an npm workspace whose web app and API deploy separately.
 
 - Install: `npm ci`
 - Everything an agent must pass before saying "done": `npm run verify`
-- Quick loop while working: `npm run verify:fast` (typecheck, lint, unit tests)
+- Quick loop while working: `npm run verify:fast` (typecheck, lint, unit tests, guard)
 - One test file: `npx vitest run path/to/file.test.ts`
 - Integration tests (need Docker, or `DYNAMODB_ENDPOINT`): `npm run test:int`
 - End-to-end: `npm run test:e2e` (first time: `npx playwright install chromium`)
 - Blast radius of your branch: `npm run blast-radius`
+- Did this branch weaken a check (skipped test, lowered threshold, rule switched off)? `npm run guard`
 
 ## Before writing new code
 
@@ -36,7 +37,8 @@ It is an npm workspace whose web app and API deploy separately.
 - Follow the rules, not the code next to you. If existing code breaks a rule (for example a non-null assertion), don't copy it; say so in your retro.
 - Bugs: reproduce with a failing test first (`fix-bug` skill).
 - Tests sit next to code: `foo.ts` -> `foo.test.ts`; DynamoDB tests are `*.int.test.ts`; browser flows in `e2e/`.
-- Never weaken a test, lint rule or tsconfig flag to get green. Never add `eslint-disable`, `@ts-ignore` or `as any` without a comment saying why.
+- Never weaken a test, lint rule or tsconfig flag to get green; `npm run guard` fails if you do. Never add `eslint-disable`, `@ts-ignore` or `as any` without a comment saying why.
+- If the same check fails twice with the same error, your fix isn't working: change approach, or stop and say what's blocking you. Don't call it done.
 - Finish with the `pr-proof` skill (command output, tests added, blast radius), then the `retro` skill: record what went wrong in `docs/agent-retros.md` and propose a fix to this setup.
 
 ## Boundaries

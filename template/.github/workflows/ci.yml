@@ -22,6 +22,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        # @if guards
+        with:
+          fetch-depth: 0 # the guard compares the branch with its base
+        # @endif
       # @if pnpm
       - uses: pnpm/action-setup@v6
       # @endif
@@ -34,6 +38,9 @@ jobs:
       - run: __RUN__ lint
       - run: __RUN__ format:check
       # @if guards
+      - run: __RUN__ guard
+        env:
+          GUARD_BASE: origin/${{ github.base_ref }}
       - run: __RUN__ lint:deps
       - run: __RUN__ knip
       - run: __RUN__ dup

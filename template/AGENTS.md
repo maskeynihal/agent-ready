@@ -14,11 +14,12 @@ Keep this file short. Detail lives in `.agents/skills/`, `.cursor/rules/` and `d
 
 - Install: `__INSTALL_CI__`
 - Everything an agent must pass before saying "done": `__RUN__ verify`
-- Quick loop while working: `__RUN__ verify:fast` (typecheck, lint, unit tests)
+- Quick loop while working: `__RUN__ verify:fast` (typecheck, lint, unit tests, guard)
 - One test file: `__EXEC__ vitest run path/to/file.test.ts`
 - Integration tests (need Docker, or `DYNAMODB_ENDPOINT`): `__RUN__ test:int`
 - End-to-end: `__RUN__ test:e2e` (first time: `__EXEC__ playwright install chromium`)
 - Blast radius of your branch: `__RUN__ blast-radius`
+- Did this branch weaken a check (skipped test, lowered threshold, rule switched off)? `__RUN__ guard`
 
 ## Before writing new code
 
@@ -33,7 +34,8 @@ Keep this file short. Detail lives in `.agents/skills/`, `.cursor/rules/` and `d
 - Follow the rules, not the code next to you. If existing code breaks a rule (for example a non-null assertion), don't copy it; say so in your retro.
 - Bugs: reproduce with a failing test first (`fix-bug` skill).
 - Tests sit next to code: `foo.ts` -> `foo.test.ts`; DynamoDB tests are `*.int.test.ts`; browser flows in `e2e/`.
-- Never weaken a test, lint rule or tsconfig flag to get green. Never add `eslint-disable`, `@ts-ignore` or `as any` without a comment saying why.
+- Never weaken a test, lint rule or tsconfig flag to get green; `__RUN__ guard` fails if you do. Never add `eslint-disable`, `@ts-ignore` or `as any` without a comment saying why.
+- If the same check fails twice with the same error, your fix isn't working: change approach, or stop and say what's blocking you. Don't call it done.
 - Finish with the `pr-proof` skill (command output, tests added, blast radius), then the `retro` skill: record what went wrong in `docs/agent-retros.md` and propose a fix to this setup.
 
 ## Boundaries
