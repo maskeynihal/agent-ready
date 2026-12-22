@@ -38,13 +38,14 @@ jobs:
     name: Unit and integration tests with coverage
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    services:
-      dynamodb:
-        image: amazon/dynamodb-local:latest
-        ports: ["8000:8000"]
     env:
       DYNAMODB_ENDPOINT: http://localhost:8000
     steps:
+      # Same flags as local test runs (test/dynamodb/global-setup.ts): -sharedDb means every
+      # client sees the same tables whatever region or credentials it uses. A services: block
+      # can't pass these flags, so start the container here.
+      - name: Start DynamoDB Local
+        run: docker run -d --name dynamodb -p 8000:8000 amazon/dynamodb-local:latest -jar DynamoDBLocal.jar -inMemory -sharedDb
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -67,13 +68,14 @@ jobs:
     name: End-to-end (Playwright)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    services:
-      dynamodb:
-        image: amazon/dynamodb-local:latest
-        ports: ["8000:8000"]
     env:
       DYNAMODB_ENDPOINT: http://localhost:8000
     steps:
+      # Same flags as local test runs (test/dynamodb/global-setup.ts): -sharedDb means every
+      # client sees the same tables whatever region or credentials it uses. A services: block
+      # can't pass these flags, so start the container here.
+      - name: Start DynamoDB Local
+        run: docker run -d --name dynamodb -p 8000:8000 amazon/dynamodb-local:latest -jar DynamoDBLocal.jar -inMemory -sharedDb
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:

@@ -97,7 +97,7 @@ Node 20 or later and has no dependencies of its own.
    4. Strict TypeScript: turn on `strict`, then `noUncheckedIndexedAccess`, then `exactOptionalPropertyTypes`, one at a time.
    5. Tests, then e2e, then the guards (fix or allow-list what knip and jscpd find).
    6. CI. Make `checks` and `test` required in branch protection first; add `e2e` once it's stable.
-5. **Use the skills.** Ask the agent for a feature with `feature-workflow`, a bug with `fix-bug`, and finish every change with `pr-proof`, which fills the PR template with command output, tests and the blast-radius report.
+5. **Use the skills.** Ask the agent for a feature with `feature-workflow`, a bug with `fix-bug`, and finish every change with `pr-proof`, which fills the PR template with command output, tests and the blast-radius report, then `retro`, which records what went wrong in `docs/agent-retros.md` and proposes a fix. Every couple of weeks, run `improve-setup` to turn the retros into one reviewed change to the agent files.
 6. **Teach it once.** When an agent makes the same mistake twice, add a line to the right rule, or better, a lint rule or a test.
 
 Things you may want to adjust:

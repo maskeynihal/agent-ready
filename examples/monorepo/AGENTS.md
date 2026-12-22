@@ -31,11 +31,13 @@ It is an npm workspace whose web app and API deploy separately.
 
 ## How we work
 
-- Plan first for anything touching more than 2 files: use the `feature-workflow` skill.
+- Size the process to the task. A bug or a change to 1 or 2 files: no plan file, test first, then `npm run verify` once at the end. Anything bigger: use the `feature-workflow` skill.
+- Stay in scope. Change only what the request needs. No drive-by refactors, threshold bumps or behaviour changes to existing code; note them as follow-ups instead. If you must change something outside the request, list it in the PR under "Changes outside the request". Scope never excuses breaking a rule in code you change: if your change makes an existing gap matter (for example adding a filter to a query that doesn't paginate), fix the gap.
+- Follow the rules, not the code next to you. If existing code breaks a rule (for example a non-null assertion), don't copy it; say so in your retro.
 - Bugs: reproduce with a failing test first (`fix-bug` skill).
 - Tests sit next to code: `foo.ts` -> `foo.test.ts`; DynamoDB tests are `*.int.test.ts`; browser flows in `e2e/`.
 - Never weaken a test, lint rule or tsconfig flag to get green. Never add `eslint-disable`, `@ts-ignore` or `as any` without a comment saying why.
-- Finish with the `pr-proof` skill: the PR must show command output, tests added and blast radius.
+- Finish with the `pr-proof` skill (command output, tests added, blast radius), then the `retro` skill: record what went wrong in `docs/agent-retros.md` and propose a fix to this setup.
 
 ## Boundaries
 

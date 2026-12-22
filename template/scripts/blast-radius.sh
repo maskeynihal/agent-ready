@@ -3,6 +3,12 @@
 # (default origin/main). Used by agents (pr-proof skill) and by CI (job summary).
 set -euo pipefail
 BASE="${1:-origin/main}"
+# No remote (a fresh clone or a local repo)? Fall back to the local main or master branch.
+if ! git rev-parse --verify --quiet "$BASE" >/dev/null; then
+  for b in main master; do
+    if git rev-parse --verify --quiet "$b" >/dev/null; then BASE="$b"; break; fi
+  done
+fi
 MERGE_BASE="$(git merge-base "$BASE" HEAD)"
 SRC_DIRS="${BLAST_RADIUS_DIRS:-__SRC_DIRS__}"   # space-separated folders to analyse
 
