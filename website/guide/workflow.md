@@ -45,6 +45,10 @@ In Cursor: `/feature-workflow add tags to bookmarks`. In other agents, ask it to
 
 Fills the PR template with evidence. See [proof and blast radius](/guide/proof). It also asks the agent to list every change the request didn't need under "Changes outside the request", and to flag behaviour changes to existing code.
 
+### `factory-spec`
+
+Only with the optional `factory` part. It turns an idea or a bug report into small tasks that the [software factory](/guide/software-factory) can build without asking questions.
+
 ## Self-improving prompts
 
 The setup should get better each time an agent uses it, so two skills close the loop.

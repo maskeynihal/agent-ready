@@ -10,3 +10,6 @@ reports/
 
 # agent-ready
 evals/runs/
+
+# agent-ready
+.factory/

@@ -1,0 +1,52 @@
+name: Factory task
+description: A small, well-defined task for the software factory to build.
+title: "[factory] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The factory builds this with nobody watching, so anything left open gets guessed. The `factory-spec` skill can help you write it. Work starts when someone with write access adds the `factory:ready` label.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who needs what, and why. For a bug, give the steps, what happens and what should happen.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: One per line. Each needs a proof that could fail. Include an error case.
+      placeholder: |
+        - Given ..., when ..., then .... Proof: path/to/file.test.ts, case "..."
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Paths the change may touch, one per line, tests included. Use * and ** only. Name config, dependency and table files exactly.
+      placeholder: |
+        - __API_DIR__/src/services/bookmarks*
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: Split anything larger.
+      options:
+        - "Small: one obvious change"
+        - "Medium: has a plan below that a person has read"
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan
+      description: Medium tasks only. The approach, contracts that change, helpers to reuse and order of work.
+  - type: textarea
+    id: out
+    attributes:
+      label: Out of scope

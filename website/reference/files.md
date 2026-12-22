@@ -20,6 +20,7 @@
 | `blast-radius` | `bash scripts/blast-radius.sh`                                 | `guards`  |
 | `guard`        | `node scripts/guard.mjs`: fails if the branch weakened a check  | `guards`  |
 | `agent-eval`   | `node scripts/agent-eval.mjs`: measure a change to the agent setup | `evals` |
+| `factory`      | `node scripts/factory.mjs`: build an approved task into a draft pull request | `factory` |
 | `verify:fast`  | `typecheck`, `lint`, `test`, `guard`                           | all       |
 | `verify`       | `verify:fast`, `format:check`, `lint:deps`, `test:int`, `knip`, `dup`, `test:e2e` | all |
 | `dev:api`, `dev:web` | each workspace's `dev` script, when the API and web app are workspaces that have one | `e2e` |

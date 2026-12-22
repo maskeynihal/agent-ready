@@ -29,7 +29,8 @@
     "dev:api": "npm run dev -w apps/api",
     "dev:web": "npm run dev -w apps/web",
     "guard": "node scripts/guard.mjs",
-    "agent-eval": "node scripts/agent-eval.mjs"
+    "agent-eval": "node scripts/agent-eval.mjs",
+    "factory": "node scripts/factory.mjs"
   },
   "devDependencies": {
     "@aws-sdk/client-dynamodb": "^3.1194.0",

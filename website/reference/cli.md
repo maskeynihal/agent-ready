@@ -21,6 +21,7 @@ npx github:maskeynihal/agent-ready <command> [folder] [options]
 | `--api <dir>`    | API folder. Default: the first that exists of `apps/api`, `apps/backend`, `apps/server`, `packages/api`, `backend`, `server`, `api`; else `apps/api`. |
 | `--pm <name>`    | `npm`, `pnpm`, `yarn` or `bun`. Default: the `packageManager` field, then the lockfile, then npm.  |
 | `--only <parts>` | Install only these parts, comma-separated.                                                         |
+| `--with <parts>` | Add optional parts to the usual ones, e.g. `--with factory`.                                         |
 | `--skip <parts>` | Leave these parts out, comma-separated.                                                            |
 | `--force`        | Overwrite files and scripts that already exist.                                                    |
 | `--dry-run`      | Print the plan and write nothing.                                                                  |
@@ -31,6 +32,8 @@ npx github:maskeynihal/agent-ready <command> [folder] [options]
 ## Parts
 
 `agents`, `cursor`, `claude`, `quality`, `tests`, `dynamodb`, `e2e`, `guards`, `evals`, `ci`. See [what you get](/guide/what-you-get). `dynamodb` needs `tests`.
+
+Optional, only with `--with` or `--only`: `factory`, which needs `agents` and `guards`. A part you installed earlier counts.
 
 ## `doctor`
 
@@ -46,6 +49,7 @@ Checks the wiring, the way a test catches a broken import. An agent setup that i
 - `CLAUDE.md` doesn't import `@AGENTS.md`;
 - a skill has no `SKILL.md`, or its `name` doesn't match its folder, or it has no description;
 - an installed file still has a template token or `@if` marker;
+- `factory/config.json` isn't valid, names a check or agent that doesn't exist, or would let a run change its own rules;
 - `evals/tasks.json` isn't valid, or a task lacks `id`, `base`, `prompt` or `check`.
 
 It warns about the placeholder project paragraph, an `AGENTS.md` over 150 lines, and an eval task list that's still empty. Run it after editing agent files; `improve-setup` does.

@@ -1,0 +1,83 @@
+{
+  "agent": "claude",
+  "agents": {
+    "claude": {
+      "secret": "ANTHROPIC_API_KEY",
+      "setup": "npm install --global @anthropic-ai/claude-code",
+      "build": [
+        "claude",
+        "-p",
+        "--permission-mode",
+        "acceptEdits",
+        "--permission-prompts",
+        "none",
+        "--allowedTools",
+        "Read,Edit,Write,Glob,Grep,Bash(__RUN__ *),Bash(__EXEC__ vitest *),Bash(__EXEC__ prettier *),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(rg *)",
+        "--max-turns",
+        "60",
+        "--max-budget-usd",
+        "5",
+        "--no-session-persistence"
+      ],
+      "review": [
+        "claude",
+        "-p",
+        "--tools",
+        "Read,Glob,Grep",
+        "--permission-prompts",
+        "none",
+        "--max-turns",
+        "20",
+        "--max-budget-usd",
+        "1",
+        "--no-session-persistence"
+      ]
+    },
+    "codex": {
+      "secret": "CODEX_API_KEY",
+      "setup": "npm install --global @openai/codex",
+      "build": ["codex", "exec", "--sandbox", "workspace-write", "--ephemeral", "-"],
+      "review": ["codex", "exec", "--sandbox", "read-only", "--ephemeral", "-"]
+    }
+  },
+  "install": "__INSTALL_CI__",
+  // @if script-format-check
+  "verify": "__RUN__ verify:fast && __RUN__ format:check",
+  // @endif
+  // @if !script-format-check
+  "verify": "__RUN__ verify:fast",
+  // @endif
+  "limits": { "rounds": 2, "minutes": 45, "open": 3, "files": 20, "lines": 600 },
+  "never": [
+    ".github/**",
+    ".claude/**",
+    ".cursor/**",
+    ".agents/**",
+    "**/AGENTS.md",
+    "**/CLAUDE.md",
+    "factory/**",
+    "evals/**",
+    "scripts/factory.mjs",
+    "scripts/guard.mjs",
+    ".agent-ready.json",
+    "**/.env*",
+    "**/.npmrc",
+    "**/.gitattributes",
+    "**/.gitmodules"
+  ],
+  "askFirst": [
+    "**/package.json",
+    "**/package-lock.json",
+    "**/pnpm-lock.yaml",
+    "**/yarn.lock",
+    "**/bun.lock*",
+    "**/tsconfig*.json",
+    "**/*.config.*",
+    ".dependency-cruiser.cjs",
+    ".jscpd.json",
+    "knip.json",
+    "docker-compose.yml",
+    "__API_DIR__/src/db/table.ts"
+  ],
+  "always": ["docs/agent-retros.md"]
+}

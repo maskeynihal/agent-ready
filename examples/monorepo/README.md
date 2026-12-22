@@ -20,6 +20,7 @@ test/dynamodb/        DynamoDB Local for integration tests
 .github/workflows/
   ci.yml              checks, tests, e2e, blast radius (from the kit)
   guard.yml           fails a pull request that weakens a check (from the kit)
+  factory.yml         builds approved issues into draft pull requests; off (from the kit)
   deploy-api.yml      deploys the API only when apps/api or packages/shared change
 AGENTS.md, CLAUDE.md, .cursor/, .claude/, .agents/skills/   the agent setup (from the kit)
 ```
@@ -82,7 +83,7 @@ lockfile change. Set these repository variables to switch it on:
 ## How this example was made
 
 1. A plain npm workspace: `apps/web`, `apps/api`, `packages/shared`, no tooling.
-2. `npx github:maskeynihal/agent-ready init` from the repo root.
+2. `npx github:maskeynihal/agent-ready init --with factory` from the repo root.
 3. The project paragraph in `AGENTS.md` and the lists in `docs/inventory.md` filled in by hand.
 
 `.agent-ready.json` lists every file, script and dev dependency the installer added.

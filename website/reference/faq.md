@@ -4,6 +4,10 @@
 
 No, unless you pass `--force`. Existing files and scripts are kept and listed in the plan. It only adds dev dependencies you don't have, and upgrades an old Vitest if its test tooling needs it.
 
+## Can agents work through issues by themselves?
+
+Yes, with the optional [software factory](/guide/software-factory). A person approves each task, and a person merges the result.
+
 ## Can I undo it?
 
 `.agent-ready.json` lists every file, script and dev dependency it added. Commit before you install, and `git` can take it back.
