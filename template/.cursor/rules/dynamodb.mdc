@@ -6,6 +6,6 @@ alwaysApply: false
 - The table shape lives in one place: `__API_DIR__/src/db/table.ts`. Tests and local setup create tables from it.
 - Keys are built by the key helpers in that folder (`PK`/`SK` builders). Never concatenate key strings inline.
 - Access patterns are listed at the top of `table.ts`. A new pattern means updating that list, and asking before adding a GSI.
-- Use `DynamoDBDocumentClient` from `@aws-sdk/lib-dynamodb`; no hand-written marshalling.
-- No `Scan` in request paths. Paginate queries with `LastEvaluatedKey`.
+- Use `DynamoDBDocumentClient` from `@aws-sdk/lib-dynamodb`. The linter blocks `Scan` and hand marshalling.
+- Paginate queries with `LastEvaluatedKey`.
 - Every repository function gets an integration test (`*.int.test.ts`) against DynamoDB Local using `createTestTable()`.

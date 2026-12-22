@@ -38,6 +38,7 @@ It is an npm workspace whose web app and API deploy separately.
 - Bugs: reproduce with a failing test first (`fix-bug` skill).
 - Tests sit next to code: `foo.ts` -> `foo.test.ts`; DynamoDB tests are `*.int.test.ts`; browser flows in `e2e/`.
 - Never weaken a test, lint rule or tsconfig flag to get green; `npm run guard` fails if you do. Never add `eslint-disable`, `@ts-ignore` or `as any` without a comment saying why.
+- Don't leave notes that excuse a workaround (`HACK`, `FIXME`, "workaround"): the next agent copies them. Fix the cause, or stop and say what blocks you. The guard fails on them.
 - If the same check fails twice with the same error, your fix isn't working: change approach, or stop and say what's blocking you. Don't call it done.
 - Finish with the `pr-proof` skill (command output, tests added, blast radius), then the `retro` skill: record what went wrong in `docs/agent-retros.md` and propose a fix to this setup.
 

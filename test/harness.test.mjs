@@ -1,5 +1,5 @@
-// Tests for the parts that came from the harness-optimisation write-up: the guard, the
-// stop-hook loop guard, `doctor` and the eval runner.
+// Tests for the parts that came from the harness-optimisation write-up and the checks-over-prose
+// lessons: the guard, the stop-hook loop guard, `doctor` and the eval runner.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -107,6 +107,43 @@ describe("guard", () => {
     const res = guard(dir);
     assert.equal(res.status, 0, res.stdout);
     assert.match(res.stdout, /allowed by a Guard-ok commit trailer/);
+  });
+
+  it("catches removed restrictions, weaker architecture rules and workaround notes", () => {
+    const restricted =
+      'export default [{\n  rules: {\n    "no-restricted-imports": ["error", { paths: [\n' +
+      '      { name: "moment", message: "Fix: use date-fns." },\n' +
+      '      { name: "axios", message: "Fix: use the client." },\n    ] }],\n  },\n}];\n';
+    const deps =
+      'module.exports = { forbidden: [\n  { name: "no-circular", severity: "error" },\n' +
+      '  { name: "web-not-to-api", severity: "error" },\n  { name: "no-orphans", severity: "warn" },\n] };\n';
+    const dir = repo({ ...base, "eslint.config.mjs": restricted, ".dependency-cruiser.cjs": deps });
+    run("git", ["checkout", "-qb", "feat"], dir);
+    write(dir, {
+      // Reworded messages keep their restriction; dropping axios is caught.
+      "eslint.config.mjs": restricted
+        .replace('"Fix: use date-fns."', '"moment is not used. Fix: use date-fns."')
+        .replace('      { name: "axios", message: "Fix: use the client." },\n', ""),
+      ".dependency-cruiser.cjs": deps
+        .replace('  { name: "web-not-to-api", severity: "error" },\n', "")
+        .replace('{ name: "no-circular", severity: "error" }', '{ name: "no-circular", severity: "warn" }'),
+      "src/a.ts":
+        "export const a = 2; // HACK: wait for the render\n" +
+        "// workaround until the API is fixed\n" +
+        "// TODO tidy this\n" +
+        "// TODO #42 split this file\n" +
+        'export const u = "https://example.com/workaround";\n',
+    });
+    const res = guard(dir);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /lint restriction name "axios" removed/);
+    assert.doesNotMatch(res.stdout, /"moment" removed/);
+    assert.match(res.stdout, /architecture rule "web-not-to-api" removed/);
+    assert.match(res.stdout, /2 architecture rule\(s\) no longer at "error"/);
+    assert.match(res.stdout, /src\/a\.ts:1 +comment marks a workaround/);
+    assert.match(res.stdout, /src\/a\.ts:2 +comment marks a workaround/);
+    assert.match(res.stdout, /src\/a\.ts:3 +TODO without an issue/);
+    assert.doesNotMatch(res.stdout, /src\/a\.ts:[45] /);
   });
 
   it("skips quietly when there is nothing to compare with", () => {

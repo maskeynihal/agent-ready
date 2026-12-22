@@ -14,7 +14,7 @@
 | `test:cov`     | `vitest run --coverage`                                        | `tests`   |
 | `test:int`     | `vitest run --project integration`                             | `dynamodb` |
 | `test:e2e`     | `playwright test`                                              | `e2e`     |
-| `lint:deps`    | `depcruise <source folders> --config .dependency-cruiser.cjs`  | `guards`  |
+| `lint:deps`    | `depcruise <source folders> --config .dependency-cruiser.cjs --output-type err-long` | `guards`  |
 | `knip`         | `knip`                                                         | `guards`  |
 | `dup`          | `jscpd`                                                        | `guards`  |
 | `blast-radius` | `bash scripts/blast-radius.sh`                                 | `guards`  |
