@@ -1,6 +1,6 @@
 # What you get
 
-The kit comes in ten parts. You get all of them unless you choose otherwise with `--only` or `--skip`. Run `npx github:maskeynihal/agent-ready list` to see them.
+The kit comes in ten parts, plus one optional part. You get the ten unless you choose otherwise with `--only` or `--skip`, and the optional one with `--with factory`. Run `npx github:maskeynihal/agent-ready list` to see them.
 
 ## `agents`: the brief and the skills
 
@@ -93,6 +93,15 @@ Script: `agent-eval`. The `eval-setup` skill walks through it. [Why it exists](/
 - `.github/workflows/ci.yml`: checks; unit and integration tests with coverage; e2e with the report uploaded; the blast-radius report in the job summary on pull requests.
 - `.github/workflows/guard.yml` (with `guards`): runs the base branch's copy of the guard on each pull request, and fails exceptions until someone adds the `guard-approved` label.
 - `.github/pull_request_template.md`: before and after, proof, blast radius, reuse check.
+
+## `factory` (optional): approved issues to draft pull requests
+
+- `scripts/factory.mjs`: checks a task is ready, builds it in rounds, gates it, has it reviewed and opens a draft pull request. It never merges.
+- `factory/config.json`, `factory/build.md`, `factory/review.md`: the limits, protected paths, agent commands and prompts.
+- `.agents/skills/factory-spec/`: turns an idea into small tasks the factory can build.
+- `.github/ISSUE_TEMPLATE/factory-task.yml` and `.github/workflows/factory.yml`: the task form, and the workflow. It does nothing until you set `FACTORY_ENABLED`.
+
+Script: `factory`. Needs `agents` and `guards`. [Set-up, limits and security](/guide/software-factory).
 
 ## The two scripts that tie it together
 

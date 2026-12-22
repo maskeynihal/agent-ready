@@ -27,6 +27,8 @@ features:
     details: Vitest for unit and React tests, DynamoDB Local for integration tests with a fresh table per file, Playwright for user journeys. Coverage can only go up.
   - title: Proof and blast radius in every PR
     details: A PR template and skill that ask for command output, the tests that prove each change, screenshots or traces, and which modules and tests a change reaches.
+  - title: An optional software factory
+    details: Approve a small task, and agents build, check and review it into a draft pull request. Plain code runs the steps, the agent never holds a write token, and a person merges.
   - title: Fits the repo you have
     details: Works with npm, pnpm, yarn or bun, single packages or workspaces. Keeps your existing files and scripts, shows the plan first, and records what it added.
 ---

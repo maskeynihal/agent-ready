@@ -1,0 +1,198 @@
+name: Factory
+
+# Builds one approved task and opens a draft pull request. A person reviews and merges it.
+# Off until you set the repository variable FACTORY_ENABLED=true and add the agent's key as a
+# secret. Set-up and security: https://maskeynihal.github.io/agent-ready/guide/software-factory
+#
+# Each job gets only what it needs:
+#   admit    can label and comment. Checks who asked, and that the task is ready. No agent.
+#   build    has the agent and its key. Can only read the repository.
+#   gate     repeats the checks on a clean machine. No key, read only.
+#   publish  can push a branch and open a pull request. Never runs the new code.
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: factory-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  admit:
+    name: Is the task ready?
+    if: vars.FACTORY_ENABLED == 'true' && github.event.label.name == 'factory:ready'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      admitted: ${{ steps.admit.outputs.admitted }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - id: admit
+        run: node scripts/factory.mjs admit
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        if: steps.admit.outputs.admitted == 'true'
+        with:
+          name: factory-task
+          path: .factory/spec.json
+          include-hidden-files: true
+          retention-days: 14
+
+  build:
+    name: Build and review
+    needs: admit
+    if: needs.admit.outputs.admitted == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          # No cache: a build must not leave anything behind for another workflow to restore.
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: factory-task
+          path: .factory
+      - run: npm ci
+      - name: Install the agent
+        run: eval "$(node -p 'const c = require("./factory/config.json"); c.agents[c.agent].setup')"
+      - name: Build, check and review
+        # A copy outside the working folder, so the agent can't edit the rules it runs under.
+        run: |
+          mkdir -p "$RUNNER_TEMP/trusted/scripts"
+          cp scripts/factory.mjs scripts/guard.mjs "$RUNNER_TEMP/trusted/scripts/"
+          cp -R factory "$RUNNER_TEMP/trusted/factory"
+          node "$RUNNER_TEMP/trusted/scripts/factory.mjs" build --spec .factory/spec.json
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CODEX_API_KEY: ${{ secrets.CODEX_API_KEY }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: factory-change
+          path: |
+            .factory/change.patch
+            .factory/report.json
+            .factory/summary.md
+          include-hidden-files: true
+          retention-days: 14
+
+  gate:
+    name: Check it on a clean machine
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: factory-change
+          path: .factory
+      - uses: actions/download-artifact@v8
+        with:
+          name: factory-task
+          path: ${{ runner.temp }}/task
+      - name: Apply the change, then check it by the default branch's rules
+        run: |
+          mkdir -p "$RUNNER_TEMP/trusted/scripts"
+          cp scripts/factory.mjs scripts/guard.mjs "$RUNNER_TEMP/trusted/scripts/"
+          cp -R factory "$RUNNER_TEMP/trusted/factory"
+          git apply --binary .factory/change.patch
+          node "$RUNNER_TEMP/trusted/scripts/factory.mjs" gate --static --spec "$RUNNER_TEMP/task/spec.json"
+          npm ci
+          node "$RUNNER_TEMP/trusted/scripts/factory.mjs" gate --spec "$RUNNER_TEMP/task/spec.json"
+
+  publish:
+    name: Open a draft pull request
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          # With GITHUB_TOKEN, CI on the pull request waits for "Approve workflows to run".
+          # An app or personal token in FACTORY_GITHUB_TOKEN starts it straight away.
+          token: ${{ secrets.FACTORY_GITHUB_TOKEN || github.token }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: factory-change
+          path: .factory
+      - uses: actions/download-artifact@v8
+        with:
+          name: factory-task
+          path: ${{ runner.temp }}/task
+      - name: Push the branch and open the pull request
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p "$RUNNER_TEMP/trusted/scripts"
+          cp scripts/factory.mjs scripts/guard.mjs "$RUNNER_TEMP/trusted/scripts/"
+          cp -R factory "$RUNNER_TEMP/trusted/factory"
+          node "$RUNNER_TEMP/trusted/scripts/factory.mjs" publish --spec "$RUNNER_TEMP/task/spec.json"
+        env:
+          GH_TOKEN: ${{ secrets.FACTORY_GITHUB_TOKEN || github.token }}
+
+  handoff:
+    name: Hand over to a person
+    needs: [admit, build, gate, publish]
+    if: ${{ always() && needs.admit.outputs.admitted == 'true' && needs.publish.result != 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@v8
+        continue-on-error: true # there is nothing to download if the build never finished
+        with:
+          name: factory-change
+          path: .factory
+      - run: node scripts/factory.mjs handoff "$ISSUE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}

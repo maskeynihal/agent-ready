@@ -24,7 +24,7 @@ Full guide: the docs site in [`website/`](website), published at https://maskeyn
 
 ## What you get
 
-The kit is split into parts. You get all of them unless you choose otherwise.
+The kit is split into parts. You get all of them, apart from the optional one, unless you choose otherwise.
 
 | Part       | Adds                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -37,6 +37,7 @@ The kit is split into parts. You get all of them unless you choose otherwise.
 | `e2e`      | Playwright config that starts your API and web app, traces and screenshots as proof                                                                            |
 | `guards`   | dependency-cruiser architecture rules, knip (unused files, exports, dependencies), jscpd (copy-paste), a guard that fails when a branch weakens a check, and a blast-radius report for each branch |
 | `evals`    | Past tasks with hidden checks and `scripts/agent-eval.mjs`, to measure a change to the agent setup on real work before keeping it                              |
+| `factory`  | **Optional** (`--with factory`): a software factory. Agents build approved issues into draft pull requests, behind a gate, and a person merges                   |
 | `ci`       | GitHub Actions: checks, tests with coverage, e2e with the report uploaded, blast radius in the job summary, a guard job where exceptions need a human's label; a PR template that asks for proof               |
 
 All of it ends in two scripts:
@@ -60,6 +61,9 @@ npx github:maskeynihal/agent-ready init --only agents,cursor,claude
 # no DynamoDB or Playwright
 npx github:maskeynihal/agent-ready init --skip dynamodb,e2e
 
+# add the software factory: approved issues become draft pull requests
+npx github:maskeynihal/agent-ready init --with factory
+
 # list the parts
 npx github:maskeynihal/agent-ready list
 
@@ -73,6 +77,7 @@ npx github:maskeynihal/agent-ready doctor
 | `--api <dir>`    | API folder. Found automatically (`apps/api`, `server`, `backend`, ...) |
 | `--pm <name>`    | `npm`, `pnpm`, `yarn` or `bun`. Read from your lockfile by default   |
 | `--only <parts>` | Install only these parts                                             |
+| `--with <parts>` | Add optional parts, e.g. `--with factory`                            |
 | `--skip <parts>` | Leave these parts out                                                |
 | `--force`        | Overwrite files and scripts that already exist                       |
 | `--dry-run`      | Print the plan and stop                                              |
@@ -111,6 +116,16 @@ Things you may want to adjust:
 - **Coverage ratchet:** `vitest.config.ts` raises its own thresholds when coverage goes up (`autoUpdate`). Commit the change with the PR.
 - **Hooks on a big repo:** the stop hooks run `verify:fast`. If that's slow, trim it to lint plus tests for changed files.
 - **CI actions:** pinned to major versions. Pin to commit SHAs if your organisation requires it.
+
+## Software factory (optional)
+
+`init --with factory` adds a line that takes a written task to a draft pull request:
+
+1. A person writes a small task (the `factory-spec` skill helps) and adds the `factory:ready` label.
+2. An agent builds it. Plain code checks the paths, size, tests, guard and `verify:fast`, and a second, read-only agent reviews it. Problems go back at most twice.
+3. A separate job opens a draft pull request, and a person reviews and merges it.
+
+It's off until you add a key and set `FACTORY_ENABLED`. To try it on your machine first: `node scripts/factory.mjs run <task.md>`. Read the [guide](https://maskeynihal.github.io/agent-ready/guide/software-factory) for set-up, limits and security, and [#24](https://github.com/maskeynihal/agent-ready/issues/24) for the research behind it.
 
 ## Example monorepo
 

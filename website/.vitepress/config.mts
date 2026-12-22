@@ -29,6 +29,7 @@ export default defineConfig({
           { text: "What you get", link: "/guide/what-you-get" },
           { text: "Rolling it out", link: "/guide/rolling-out" },
           { text: "Working with agents", link: "/guide/workflow" },
+          { text: "Software factory", link: "/guide/software-factory" },
           { text: "Proof and blast radius", link: "/guide/proof" },
           { text: "Lessons from harness optimisation", link: "/guide/harness-lessons" },
           { text: "Checks over prose", link: "/guide/checks-over-prose" },

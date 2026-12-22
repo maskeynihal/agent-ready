@@ -19,6 +19,7 @@ e2e/                  Playwright journeys
 test/dynamodb/        DynamoDB Local for integration tests
 .github/workflows/
   ci.yml, guard.yml   from the kit
+  factory.yml         the optional software factory, switched off
   deploy-api.yml      deploys only the API
 ```
 
@@ -54,7 +55,7 @@ npm run verify     # every check
 ## How it was made
 
 1. A plain npm workspace: `apps/web`, `apps/api`, `packages/shared`, no tooling.
-2. `npx github:maskeynihal/agent-ready init`.
+2. `npx github:maskeynihal/agent-ready init --with factory`.
 3. The project paragraph in `AGENTS.md` and the tables in `docs/inventory.md` filled in by hand.
 
 It is also how agent-ready is tested: CI strips everything the installer added, installs again on the plain monorepo that's left, and runs the full `verify`.

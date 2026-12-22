@@ -49,7 +49,7 @@ git -C "$REPO" init -q -b main
 git -C "$REPO" -c user.name=smoke -c user.email=smoke@example.com add -A
 git -C "$REPO" -c user.name=smoke -c user.email=smoke@example.com commit -qm "plain monorepo"
 
-node "$ROOT/bin/cli.mjs" init "$REPO" --yes
+node "$ROOT/bin/cli.mjs" init "$REPO" --yes --with factory
 node "$ROOT/bin/cli.mjs" doctor "$REPO"
 
 cd "$REPO"

@@ -18,7 +18,8 @@
 //              such notes as permission and copy the workaround, so fix the cause instead
 //            - a check script removed, replaced with a no-op or narrowed; a check dropped from
 //              verify, verify:fast or a CI workflow; "|| true" or --passWithNoTests added
-//            - this guard, its workflow or the verify-on-stop hooks changed or unhooked
+//            - this guard, the factory's rules, their workflows or the verify-on-stop hooks
+//              changed or unhooked
 //   warnings - assertions removed from a test file, an end-to-end spec deleted
 //            - a lint rule set to "error" in fewer places, or new "ignores" on a config block
 //            - a TODO comment that doesn't point to an issue (#123, ABC-123 or a link)
@@ -89,7 +90,7 @@ const GENERATED =
 const WORKFLOW = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const HOOK_CONFIG = /(^|\/)(?:\.claude\/settings\.json|\.cursor\/hooks\.json)$/;
 const ENFORCEMENT =
-  /(^|\/)(?:scripts\/guard\.mjs|\.agents\/hooks\/verify-state\.sh|\.(?:claude|cursor)\/hooks\/verify-on-stop\.sh|\.github\/workflows\/guard\.yml)$/;
+  /(^|\/)(?:scripts\/(?:guard|factory)\.mjs|factory\/(?:config\.json|build\.md|review\.md)|\.agents\/hooks\/verify-state\.sh|\.(?:claude|cursor)\/hooks\/verify-on-stop\.sh|\.github\/workflows\/(?:guard|factory)\.yml)$/;
 // A file that stops matching its kind (renamed or deleted) no longer does its job.
 const CONFIG_KINDS = [ESLINT_CONFIG, VITEST_CONFIG, DEPCRUISE_CONFIG, TSCONFIG];
 const KINDS = [...CONFIG_KINDS, TEST_FILE, WORKFLOW, HOOK_CONFIG, ENFORCEMENT];

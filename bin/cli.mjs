@@ -19,6 +19,7 @@ Options
   --api <dir>       API folder (default: found automatically, else apps/api)
   --pm <name>       npm, pnpm, yarn or bun (default: from your lockfile)
   --only <parts>    Install only these parts, comma-separated (see "list")
+  --with <parts>    Add optional parts to the usual ones, e.g. --with factory
   --skip <parts>    Leave these parts out, e.g. --skip dynamodb,e2e
   --force           Overwrite files and scripts that already exist
   --dry-run         Show what would change and stop
@@ -42,6 +43,7 @@ function parse(argv) {
       api: { type: "string" },
       pm: { type: "string" },
       only: { type: "string" },
+      with: { type: "string" },
       skip: { type: "string" },
       force: { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
@@ -125,7 +127,7 @@ async function main() {
     return;
   }
   if (command === "list") {
-    for (const m of MODULES) console.log(`${m.name.padEnd(9)} ${m.summary}`);
+    for (const m of MODULES) console.log(`${m.name.padEnd(9)} ${m.summary}${m.optional ? " [optional]" : ""}`);
     return;
   }
   if (command !== "init") {
@@ -140,6 +142,7 @@ async function main() {
     api: values.api,
     pm: values.pm,
     only: values.only,
+    with: values.with,
     skip: values.skip,
     force: values.force,
   });
