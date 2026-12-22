@@ -19,6 +19,7 @@ e2e/                  Playwright journeys
 test/dynamodb/        DynamoDB Local for integration tests
 .github/workflows/
   ci.yml              checks, tests, e2e, blast radius (from the kit)
+  guard.yml           fails a pull request that weakens a check (from the kit)
   deploy-api.yml      deploys the API only when apps/api or packages/shared change
 AGENTS.md, CLAUDE.md, .cursor/, .claude/, .agents/skills/   the agent setup (from the kit)
 ```
@@ -37,7 +38,7 @@ npm run dev:web    # web app on :5173, /api is proxied to :3000
 ## Checks
 
 ```bash
-npm run verify:fast   # typecheck, lint, unit and React tests
+npm run verify:fast   # typecheck, lint, unit and React tests, guard
 npm run verify        # + format, architecture rules, DynamoDB integration tests, dead code, duplication, e2e
 ```
 

@@ -17,7 +17,7 @@ It is an npm workspace whose web app and API deploy separately.
 
 - Install: `npm ci`
 - Everything an agent must pass before saying "done": `npm run verify`
-- Quick loop while working: `npm run verify:fast` (typecheck, lint, unit tests, guard)
+- Quick loop while working: `npm run verify:fast` (the quick checks; the stop hooks run it too)
 - One test file: `npx vitest run path/to/file.test.ts`
 - Integration tests (need Docker, or `DYNAMODB_ENDPOINT`): `npm run test:int`
 - End-to-end: `npm run test:e2e` (first time: `npx playwright install chromium`)
@@ -36,9 +36,10 @@ It is an npm workspace whose web app and API deploy separately.
 - Stay in scope. Change only what the request needs. No drive-by refactors, threshold bumps or behaviour changes to existing code; note them as follow-ups instead. If you must change something outside the request, list it in the PR under "Changes outside the request". Scope never excuses breaking a rule in code you change: if your change makes an existing gap matter (for example adding a filter to a query that doesn't paginate), fix the gap.
 - Follow the rules, not the code next to you. If existing code breaks a rule (for example a non-null assertion), don't copy it; say so in your retro.
 - Bugs: reproduce with a failing test first (`fix-bug` skill).
-- Tests sit next to code: `foo.ts` -> `foo.test.ts`; DynamoDB tests are `*.int.test.ts`; browser flows in `e2e/`.
-- Never weaken a test, lint rule or tsconfig flag to get green; `npm run guard` fails if you do. Never add `eslint-disable`, `@ts-ignore` or `as any` without a comment saying why.
-- Don't leave notes that excuse a workaround (`HACK`, `FIXME`, "workaround"): the next agent copies them. Fix the cause, or stop and say what blocks you. The guard fails on them.
+- Tests sit next to code: `foo.ts` -> `foo.test.ts`. Integration tests are `*.int.test.ts`; browser flows go in `e2e/`.
+- Never weaken a test, lint rule or tsconfig flag to get green. Never add `eslint-disable`, `@ts-ignore` or `as any` without a comment saying why.
+- `npm run guard` fails if you weaken a check. Its exceptions (`guard-ok`, the `guard-approved` label) are for humans: ask first, and never add either to get past it.
+- Don't leave notes that excuse a workaround (`HACK`, `FIXME`, "workaround"): the next agent copies them. Fix the cause, or stop and say what blocks you.
 - If the same check fails twice with the same error, your fix isn't working: change approach, or stop and say what's blocking you. Don't call it done.
 - Finish with the `pr-proof` skill (command output, tests added, blast radius), then the `retro` skill: record what went wrong in `docs/agent-retros.md` and propose a fix to this setup.
 

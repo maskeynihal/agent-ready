@@ -29,6 +29,7 @@ A rule in a markdown file is a suggestion. A lint error is not. The kit turns th
 | Only the data layer talks to DynamoDB          | ESLint and dependency-cruiser                 |
 | No unused files, exports or dependencies       | knip                                          |
 | Coverage doesn't go down                       | Vitest coverage thresholds that ratchet up    |
+| Checks don't get weaker                        | The guard, with exceptions approved by a human |
 
 ### Reuse first
 
@@ -36,11 +37,11 @@ A rule in a markdown file is a suggestion. A lint error is not. The kit turns th
 
 ### A single definition of done
 
-Everything ends in two commands. `verify:fast` (typecheck, lint, unit tests) is the inner loop. `verify` runs everything. An agent's work is done when `verify` passes and it has pasted the summary.
+Everything ends in two commands. `verify:fast` (typecheck, lint, unit tests, guard) is the inner loop. `verify` runs everything. An agent's work is done when `verify` passes and it has pasted the summary.
 
 ### The agent checks itself
 
-Hooks run `verify:fast` when the agent says it has finished. If anything fails, the agent gets the errors back and has to fix them, at most three times, without weakening the checks.
+Hooks run `verify:fast` when the agent says it has finished, on committed work too. If anything fails, the agent gets the errors back and has to fix them, at most three times, without weakening the checks.
 
 ### Proof, not claims
 

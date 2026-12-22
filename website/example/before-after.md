@@ -49,7 +49,7 @@ Each prompt has a pair of draft pull requests in this repository. Both PRs in a 
 
 ## Self-improving prompts
 
-For each thing the kit should have done better, [#12](https://github.com/maskeynihal/agent-ready/pull/12) adds a prompt that makes agents report it and feeds the report back into the setup. That PR is open for review and not merged yet.
+For each thing the kit should have done better, [#12](https://github.com/maskeynihal/agent-ready/pull/12) added a prompt that makes agents report it and feeds the report back into the setup. It is merged, so the kit you install today has it.
 
 | What went wrong | What #12 adds |
 | --- | --- |
@@ -186,7 +186,9 @@ On a repo that already had its own setup, `init` alone didn't leave `verify` pas
 
 That was about 30 minutes for someone who knows the kit. See [Rolling it out](/guide/rolling-out) for adopting it step by step.
 
-## Known installer issues found by this test
+## Installer issues found by this test
+
+This is what the test found at the time. Since fixed: 1, 2, 4, 9 and 13, and `feature-workflow` (11) no longer waits when you say not to.
 
 1. `init --force --only <parts>` rewrites `verify` and `verify:fast` to include only those parts, so `verify` silently stops running typecheck, lint and e2e.
 2. `npm install` fails with ERESOLVE on a repo using Vitest 3, because the kit adds `@vitest/coverage-v8` 5 without bumping Vitest.

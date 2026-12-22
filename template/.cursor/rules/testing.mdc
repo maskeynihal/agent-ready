@@ -6,6 +6,8 @@ alwaysApply: false
 - Red, then green: write the test, run it, see it fail for the right reason, then implement.
 - Test behaviour through the public interface, not private helpers or mock call counts.
 - Unit (`*.test.ts`): no network, no Docker. Mock HTTP with MSW, not by stubbing `fetch`. If MSW isn't installed, replace the API client module with an in-memory fake and say so in the PR; don't add MSW without asking.
+# @if script-test-int
 - Integration (`*.int.test.ts`): real DynamoDB Local via `createTestTable()` from `test/dynamodb/helpers.ts`; each file gets its own table.
+# @endif
 - E2E (`e2e/*.spec.ts`): one user journey per test; use roles and labels. The linter blocks test ids and fixed waits.
 - Don't delete, skip or loosen an existing test to make a change pass. If a test is wrong, say so in the PR.

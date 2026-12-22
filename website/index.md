@@ -42,7 +42,7 @@ npx github:maskeynihal/agent-ready init
 Then run the checks it set up:
 
 ```bash
-npm run verify:fast   # typecheck, lint, unit tests
+npm run verify:fast   # typecheck, lint, unit tests, guard
 npm run verify        # everything, including integration and end-to-end tests
 ```
 

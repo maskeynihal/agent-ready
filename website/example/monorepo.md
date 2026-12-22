@@ -18,7 +18,7 @@ packages/
 e2e/                  Playwright journeys
 test/dynamodb/        DynamoDB Local for integration tests
 .github/workflows/
-  ci.yml              from the kit
+  ci.yml, guard.yml   from the kit
   deploy-api.yml      deploys only the API
 ```
 

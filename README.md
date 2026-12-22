@@ -28,7 +28,7 @@ The kit is split into parts. You get all of them unless you choose otherwise.
 
 | Part       | Adds                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agents`   | `AGENTS.md` (the short brief every agent reads), `docs/inventory.md` (approved libraries and existing helpers), Agent Skills: `feature-workflow`, `fix-bug`, `pr-proof` |
+| `agents`   | `AGENTS.md` (the short brief every agent reads), `docs/inventory.md` (approved libraries and existing helpers), Agent Skills: `feature-workflow`, `fix-bug`, `pr-proof`, `retro`, `improve-setup`, `eval-setup` |
 | `cursor`   | `.cursor/rules/*.mdc` (one always-on core rule, the rest attach by file glob), hooks that format each edit and run the fast checks when the agent stops, `BUGBOT.md` review rules |
 | `claude`   | `CLAUDE.md` (imports `AGENTS.md`), Claude Code hooks in `.claude/settings.json` that do the same as the Cursor ones                                           |
 | `quality`  | Strict `tsconfig` split for Node and the browser, ESLint 10 with typescript-eslint `strictTypeChecked`, React Hooks and SonarJS duplicate checks, Prettier       |
@@ -37,7 +37,7 @@ The kit is split into parts. You get all of them unless you choose otherwise.
 | `e2e`      | Playwright config that starts your API and web app, traces and screenshots as proof                                                                            |
 | `guards`   | dependency-cruiser architecture rules, knip (unused files, exports, dependencies), jscpd (copy-paste), a guard that fails when a branch weakens a check, and a blast-radius report for each branch |
 | `evals`    | Past tasks with hidden checks and `scripts/agent-eval.mjs`, to measure a change to the agent setup on real work before keeping it                              |
-| `ci`       | GitHub Actions: checks, tests with coverage, e2e with the report uploaded, blast radius in the job summary; a PR template that asks for proof               |
+| `ci`       | GitHub Actions: checks, tests with coverage, e2e with the report uploaded, blast radius in the job summary, a guard job where exceptions need a human's label; a PR template that asks for proof               |
 
 All of it ends in two scripts:
 
@@ -54,6 +54,7 @@ npx github:maskeynihal/agent-ready init
 npx github:maskeynihal/agent-ready init --dry-run
 
 # only the agent files, for a repo that already has its tooling
+# (verify:fast and verify are built from the checks you have)
 npx github:maskeynihal/agent-ready init --only agents,cursor,claude
 
 # no DynamoDB or Playwright
@@ -100,7 +101,7 @@ Node 20 or later and has no dependencies of its own.
    3. Lint. If there are hundreds of errors, set the noisiest rules to `"warn"`, list them in a ticket, and turn them back to `"error"` one at a time.
    4. Strict TypeScript: turn on `strict`, then `noUncheckedIndexedAccess`, then `exactOptionalPropertyTypes`, one at a time.
    5. Tests, then e2e, then the guards (fix or allow-list what knip and jscpd find).
-   6. CI. Make `checks` and `test` required in branch protection first; add `e2e` once it's stable.
+   6. CI. Make `checks`, `test` and the guard required in branch protection first; add `e2e` once it's stable. Create the `guard-approved` label, and have `CODEOWNERS` cover `.github/` and `scripts/guard.mjs`.
 5. **Use the skills.** Ask the agent for a feature with `feature-workflow`, a bug with `fix-bug`, and finish every change with `pr-proof`, which fills the PR template with command output, tests and the blast-radius report, then `retro`, which records what went wrong in `docs/agent-retros.md` and proposes a fix. Every couple of weeks, run `improve-setup` to turn the retros into one reviewed change to the agent files.
 6. **Teach it once.** When an agent makes the same mistake twice, add a line to the right rule, or better, a lint rule or a test.
 
@@ -134,9 +135,9 @@ The same prompts, run on the same sample app with and without agent-ready: [resu
 ## Why it's built this way
 
 - **One brief, many agents.** `AGENTS.md` is read by most agents; `CLAUDE.md` imports it; Cursor rules stay short and point back to it. Skills use the Agent Skills format (`SKILL.md` in `.agents/skills/`), which Cursor and Codex load; `CLAUDE.md` points Claude Code at them.
-- **Checks over instructions.** A rule an agent can skim past is weaker than a lint error. The kit puts the important rules (no `any`, AWS SDK only in the data layer, no duplicated functions, web never imports API code) into ESLint and dependency-cruiser, so the stop hook sends the agent back until they pass.
+- **Checks over instructions.** A rule an agent can skim past is weaker than a lint error. The kit puts the important rules (no `any`, AWS SDK only in the data layer, no duplicated functions, web never imports API code) into ESLint and dependency-cruiser, so the stop hook sends the agent back until they pass, whether or not it has committed the work.
 - **Reuse first.** The inventory, banned imports and copy-paste detection all push towards the code you already have.
-- **Measure the setup like code.** Agents aren't deterministic and a rule that sounds right can make them worse. `guard` closes the shortcuts, `doctor` checks the wiring, and `agent-eval` keeps a setup change only if it wins on past tasks by more than the noise. See [lessons from harness optimisation](https://maskeynihal.github.io/agent-ready/guide/harness-lessons).
+- **Measure the setup like code.** Agents aren't deterministic and a rule that sounds right can make them worse. `guard` closes the shortcuts and leaves exceptions to a human, `doctor` checks the wiring, and `agent-eval` keeps a setup change only if it wins on past tasks by more than the noise. See [lessons from harness optimisation](https://maskeynihal.github.io/agent-ready/guide/harness-lessons).
 - **Proof, not claims.** The PR template and `pr-proof` skill ask for command output, the tests that prove each change, screenshots or traces, and the blast radius: which modules depend on what changed, which tests cover it, and which sensitive areas it touched.
 
 ## Developing agent-ready

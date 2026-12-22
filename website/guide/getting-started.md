@@ -63,6 +63,8 @@ npx github:maskeynihal/agent-ready init --only agents,cursor,claude
 npx github:maskeynihal/agent-ready init --skip dynamodb,e2e
 ```
 
+With only the agent files, `verify:fast` and `verify` are built from the check scripts you already have (`typecheck`, `lint`, `test` and so on), and the brief leaves out commands your repo doesn't have. If there are no check scripts at all, the plan says so: add a `verify:fast` script, because the stop hooks have nothing to run without it.
+
 See [what each part adds](/guide/what-you-get) and [every option](/reference/cli).
 
 ## 3. Fill in the brief

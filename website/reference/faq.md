@@ -2,7 +2,7 @@
 
 ## Does it change my existing files?
 
-No, unless you pass `--force`. Existing files and scripts are kept and listed in the plan. It only adds dev dependencies you don't have.
+No, unless you pass `--force`. Existing files and scripts are kept and listed in the plan. It only adds dev dependencies you don't have, and upgrades an old Vitest if its test tooling needs it.
 
 ## Can I undo it?
 
@@ -26,7 +26,11 @@ Cursor and Claude Code get rules, skills and hooks. Codex, Copilot and others th
 
 ## The stop hook keeps failing. Will the agent loop for ever?
 
-No. Both hooks stop after three rounds, and skip the check when nothing has changed.
+No. Both hooks stop after three rounds, and skip the check when nothing differs from the base branch or this exact code already passed.
+
+## Can an agent get past the guard?
+
+It can declare an exception, but CI fails until a person adds the `guard-approved` label. The guard is a script that looks for known ways to weaken a check, not a sandbox: it can't judge a test that asserts too little, and someone who can change your workflows or act as you on GitHub can get round it. Protect it with required checks and code owners. See [guard exceptions](/guide/workflow#guard-exceptions).
 
 ## The integration tests can't find Docker
 
