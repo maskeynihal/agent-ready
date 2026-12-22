@@ -58,9 +58,16 @@ node scripts/agent-eval.mjs prepare archive-projects --label current --trial 1 -
 node scripts/agent-eval.mjs compare --a current --b candidate
 ```
 
-`prepare` makes a git worktree at the task's base in `../<repo>-evals/`, puts in the agent
-files of the setup under test, removes `evals/`, and installs dependencies. `score` runs the
-hidden check, `verify` and the guard, and appends a line to `results.jsonl`. Commit
+`prepare` makes a new repository in your temp folder (or `runDir` in `tasks.json`) with only the
+task's starting point: one commit, no remote and no history. It swaps in the agent files of the
+setup under test, removes `evals/`, and installs dependencies. So git can't lead the agent to
+the hidden checks or to the real solution, and nothing in the folder says it is an eval.
+
+That closes the easy ways, not every way: an agent that runs as you can still read your disk,
+and one with web access can find a public repository. For results you must be able to trust, run
+the agent in a container that holds only the run folder, and keep `checksDir` outside the repo.
+
+`score` runs the hidden check, `verify` and the guard, and appends a line to `results.jsonl`. Commit
 `results.jsonl`: it is the history of what was tried.
 
 ## Reading `compare`

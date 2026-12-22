@@ -90,7 +90,7 @@ const GENERATED =
 const WORKFLOW = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const HOOK_CONFIG = /(^|\/)(?:\.claude\/settings\.json|\.cursor\/hooks\.json)$/;
 const ENFORCEMENT =
-  /(^|\/)(?:scripts\/(?:guard|factory)\.mjs|factory\/(?:config\.json|build\.md|review\.md)|\.agents\/hooks\/verify-state\.sh|\.(?:claude|cursor)\/hooks\/verify-on-stop\.sh|\.github\/workflows\/(?:guard|factory)\.yml)$/;
+  /(^|\/)(?:scripts\/(?:guard|factory)\.mjs|factory\/[^/]+|\.agents\/hooks\/verify-state\.sh|\.(?:claude|cursor)\/hooks\/verify-on-stop\.sh|\.github\/workflows\/(?:guard|factory)\.yml)$/;
 // A file that stops matching its kind (renamed or deleted) no longer does its job.
 const CONFIG_KINDS = [ESLINT_CONFIG, VITEST_CONFIG, DEPCRUISE_CONFIG, TSCONFIG];
 const KINDS = [...CONFIG_KINDS, TEST_FILE, WORKFLOW, HOOK_CONFIG, ENFORCEMENT];
@@ -384,7 +384,8 @@ function tsconfigWeakened(file, base, report) {
     if (was.options[flag] !== true || value(now.options, flag) === true) continue;
     if (now.json.compilerOptions?.[flag] === false) continue; // reported with its line
     if (now.known) report.error(file.path, `TypeScript flag "${flag}" removed`, okFor(file, flag));
-    else report.warn(file.path, `"${flag}" is no longer set here: check the config it extends has it`);
+    else
+      report.warn(file.path, `"${flag}" is no longer set here: check the config it extends has it`);
   }
   for (const p of newlyExcluded(was.json.exclude ?? [], now.json.exclude ?? []))
     report.error(file.path, `"${p}" excluded from type checking`, okFor(file, p));
@@ -496,7 +497,8 @@ function weakerScript(file, name, was, scripts, report) {
   for (const step of runsOf(was)) {
     if (!runs.has(step)) report.error(file, `"${name}" no longer runs "${step}"`);
   }
-  if (NO_OP.test(now) && !NO_OP.test(was)) report.error(file, `"${name}" no longer checks anything`);
+  if (NO_OP.test(now) && !NO_OP.test(was))
+    report.error(file, `"${name}" no longer checks anything`);
   for (const [part] of was.matchAll(/(?:-p|--project)[ =]\S+|--max-warnings[ =]\d+/g)) {
     if (!now.includes(part)) report.error(file, `"${name}" no longer has ${part}`);
   }

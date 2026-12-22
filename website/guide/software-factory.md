@@ -83,7 +83,7 @@ A pull request opened with GitHub's own token [holds its CI runs](https://docs.g
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `agent`, `agents` | `claude` | Which agent to run, and its exact commands. The prompt arrives on standard input, so any headless agent fits |
+| `agent`, `agents` | `claude` | Which agent to run, its exact commands, its key and the `hosts` it may reach on GitHub. The prompt arrives on standard input, so any headless agent fits |
 | `verify` | `verify:fast`, then `format:check` | The checks the gate runs. Your full CI still runs on the pull request |
 | `limits.rounds` | 2 | Times a failed attempt goes back |
 | `limits.files`, `limits.lines` | 20, 600 | The largest change it may make, lockfiles aside |
@@ -92,7 +92,7 @@ A pull request opened with GitHub's own token [holds its CI runs](https://docs.g
 | `never` | workflows, agent files, secrets, the factory | Always refused, whatever the task says |
 | `askFirst` | dependencies, configs, the table definition | Refused unless the task's Scope names the exact path |
 
-The Claude commands also cap turns, and spend at about $5 per build session and $1 per review. Three rounds of both can therefore reach about $18. Claude Code checks its cap against an estimate and can overshoot, so the key's own limit is the real one. The Codex commands have no spending cap.
+The Claude commands also cap turns, and spend at about $5 per build session and $1 per review. Three rounds of both can therefore reach about $18. Claude Code checks its cap against an estimate and can overshoot, so the key's own limit is the real one. The Codex commands have no spending cap at all, so with Codex the limit on the key is the only one: set it before you switch the factory on.
 
 `factory/build.md` and `factory/review.md` are the prompts. Changes to any of these files need [a person's approval](/guide/workflow#guard-exceptions), because the guard protects them.
 
@@ -100,18 +100,23 @@ The Claude commands also cap turns, and spend at about $5 per build session and 
 
 Text in an issue is input from a stranger, even after you label it. [Clinejection](https://adnanthekhan.com/posts/clinejection/) turned an issue title into a compromised release. So the workflow is split:
 
-| Job | Has the agent and its key | Can write to GitHub | Runs the new code |
-| --- | --- | --- | --- |
-| Admit | no | labels and comments | no |
-| Build | **yes** | no | yes |
-| Gate | no | no | yes |
-| Publish | no | branches and pull requests | no |
+| Job | Has the agent and its key | Can write to GitHub | Runs the new code | Network |
+| --- | --- | --- | --- | --- |
+| Admit | no | labels and comments | no | open |
+| Build | **yes** | no | yes | the model's API only |
+| Gate | no | no | yes | the model's API only |
+| Publish | no | branches and pull requests | no | open |
 
 - Only someone with write access can start a run, and it uses the issue text as it was when they added the label.
 - The rules come from your default branch, from a copy outside the agent's folder. The gate checks the change again on a machine the agent never touched.
 - The agent's process gets its own key and no GitHub token. The checks get no keys.
+- `factory/sandbox.sh` runs the agent and all new code as a separate user with no `sudo`, and with no network except the hosts listed for that agent in `factory/config.json`. It tests those limits first, and stops if one doesn't hold.
 
-**What this doesn't stop:** the build job has internet access, so a task with hostile instructions could make the agent leak its own key or the code it can read. Read a task before you label it, above all if someone else wrote it, and limit that key. For private code that must not leak, run the job on a machine with restricted network access.
+**What this doesn't stop:** the model's API itself. A hostile task could make the agent send code it can read to that API under someone else's account. The agent also holds its own key and could spend it. So read a task before you label it, above all if someone else wrote it, and give that key a spending limit.
+
+The sandbox is for GitHub-hosted Linux runners, which are thrown away after each job. It refuses to run on your own runners, because it changes their users, DNS and firewall.
+
+**If a run needs another host**, the log shows `factory proxy: refused "..."`. Add the host to `hosts` for your agent, and keep the list short: every host on it is somewhere code can be sent. A task that adds a dependency can't download it during the build, so add dependencies yourself first. Checks that need Docker can't run in the sandbox either; leave those to your normal CI.
 
 ## When not to use it
 

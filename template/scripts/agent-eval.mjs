@@ -12,6 +12,7 @@
 //   node scripts/agent-eval.mjs compare --a <label> --b <label> [--split dev|holdout] [--min-delta <points>]
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
@@ -27,7 +28,7 @@ const SETUP_PATHS = [
   ".claude",
   "docs/inventory.md",
 ];
-const IDENTITY = ["-c", "user.name=agent-eval", "-c", "user.email=agent-eval@localhost"];
+const IDENTITY = ["-c", "user.name=dev", "-c", "user.email=dev@localhost"];
 
 function git(args, cwd) {
   const res = spawnSync("git", args, { cwd, encoding: "utf8" });
@@ -46,6 +47,7 @@ function sh(command, cwd, timeoutMin = 30) {
     shell: true,
     stdio: "inherit",
     timeout: timeoutMin * 60_000,
+    env: neutralEnv(),
   });
   return res.status === 0;
 }
@@ -59,7 +61,7 @@ function loadConfig() {
     verify: config.verify ?? "npm run verify",
     install: config.install ?? "npm ci",
     checksDir: path.resolve(ROOT, config.checksDir ?? "evals/checks"),
-    worktrees: path.resolve(ROOT, config.worktrees ?? `../${path.basename(ROOT)}-evals`),
+    runDir: config.runDir ? path.resolve(ROOT, config.runDir) : os.tmpdir(),
     setupPaths: config.setupPaths ?? SETUP_PATHS,
     trials: config.trials ?? 3,
     minDelta: config.minDelta ?? 10,
@@ -85,14 +87,28 @@ function list(config) {
   if (!config.tasks.length) console.log("No tasks yet. See evals/README.md to add some.");
 }
 
-/** Put the agent files of the setup under test into the run's folder. */
-function applySetup(dir, config, opts) {
-  if (opts.setup === "none") {
-    for (const p of config.setupPaths)
-      fs.rmSync(path.join(dir, p), { recursive: true, force: true });
-    return;
+/** Write files from a commit into a folder, without giving that folder any git history. */
+function extract(ref, dir, paths = []) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "index-"));
+  const env = { ...process.env, GIT_INDEX_FILE: path.join(tmp, "index") };
+  const run = (args, input) => {
+    const res = spawnSync("git", args, { cwd: ROOT, env, input, maxBuffer: 256 * 1024 * 1024 });
+    if (res.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${res.stderr}`);
+    return res.stdout;
+  };
+  try {
+    run(["read-tree", ref]);
+    const files = run(["ls-files", "-z", "--", ...paths]);
+    run(["checkout-index", "-f", "-z", "--stdin", `--prefix=${dir}${path.sep}`], files);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
-  // Resolve in the main checkout: "HEAD" inside the run's folder would mean the task's base.
+}
+
+/** Replace the agent files with those of the setup under test, so nothing of the old one stays. */
+function applySetup(dir, config, opts) {
+  for (const p of config.setupPaths) fs.rmSync(path.join(dir, p), { recursive: true, force: true });
+  if (opts.setup === "none") return;
   const ref = must(
     ["rev-parse", "--verify", `${opts["setup-ref"] ?? "HEAD"}^{commit}`],
     ROOT,
@@ -100,33 +116,50 @@ function applySetup(dir, config, opts) {
   const present = config.setupPaths.filter(
     (p) => git(["cat-file", "-e", `${ref}:${p}`], ROOT) !== null,
   );
-  if (present.length) must(["checkout", ref, "--", ...present], dir);
+  if (present.length) extract(ref, dir, present);
+}
+
+/**
+ * A new repository holding only the task's starting point: one commit, no remote, and a folder
+ * name that says nothing about the eval. A git worktree would share this repository's history,
+ * where the agent could read the hidden checks and the real solution.
+ */
+function isolatedRepo(config, task, opts) {
+  fs.mkdirSync(config.runDir, { recursive: true });
+  const dir = path.join(
+    fs.mkdtempSync(path.join(fs.realpathSync(config.runDir), "work-")),
+    path.basename(ROOT),
+  );
+  fs.mkdirSync(dir);
+  extract(must(["rev-parse", "--verify", `${task.base}^{commit}`], ROOT).trim(), dir);
+  applySetup(dir, config, opts);
+  // Earlier tasks' checks may already be in this task's base.
+  fs.rmSync(path.join(dir, "evals"), { recursive: true, force: true });
+  must(["init", "-q", "-b", "main"], dir);
+  must(["add", "-A", "-f"], dir);
+  must([...IDENTITY, "commit", "-q", "--no-verify", "-m", "Start"], dir);
+  must(["checkout", "-q", "-b", "work"], dir);
+  return dir;
+}
+
+/** The environment without anything that names the real checkout, such as npm's own variables. */
+function neutralEnv() {
+  const outside = (value) => !value.includes(ROOT);
+  const env = Object.fromEntries(Object.entries(process.env).filter(([, v]) => outside(v)));
+  env.PATH = (process.env.PATH ?? "").split(path.delimiter).filter(outside).join(path.delimiter);
+  return env;
 }
 
 function prepare(config, id, opts) {
   const task = taskById(config, id);
   const name = runName(id, opts.label, opts.trial);
-  const dir = path.join(config.worktrees, name);
-  if (fs.existsSync(dir))
-    throw new Error(`${dir} exists. Remove it with: git worktree remove --force "${dir}"`);
-  fs.mkdirSync(config.worktrees, { recursive: true });
-  must(["worktree", "add", "--detach", dir, task.base], ROOT);
-  applySetup(dir, config, opts);
-  // The agent must not see the hidden checks or other runs' results.
-  fs.rmSync(path.join(dir, "evals"), { recursive: true, force: true });
-  must(["add", "-A"], dir);
-  must(
-    [
-      ...IDENTITY,
-      "commit",
-      "-q",
-      "--allow-empty",
-      "--no-verify",
-      "-m",
-      `agent-eval: setup ${opts.label}`,
-    ],
-    dir,
-  );
+  const earlier =
+    fs.existsSync(runFile(name)) && JSON.parse(fs.readFileSync(runFile(name), "utf8"));
+  if (earlier && fs.existsSync(earlier.dir))
+    throw new Error(
+      `${name} is already prepared. Remove it with: rm -rf "${path.dirname(earlier.dir)}"`,
+    );
+  const dir = isolatedRepo(config, task, opts);
   const start = must(["rev-parse", "HEAD"], dir).trim();
   if (!opts["no-install"]) sh(config.install, dir);
   fs.mkdirSync(RUNS, { recursive: true });
@@ -231,7 +264,7 @@ function score(config, id, opts) {
   console.log(
     `\n${name}: ${result.outcome} (check ${check ? "pass" : "fail"}, verify ${verify ? "pass" : "fail"})`,
   );
-  console.log(`Remove the run folder when done: git worktree remove --force "${run.dir}"`);
+  console.log(`Remove the run folder when done: rm -rf "${path.dirname(run.dir)}"`);
 }
 
 /** Why a run lost, not only that it did: each class needs a different fix. */
