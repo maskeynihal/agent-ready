@@ -30,6 +30,7 @@ export default defineConfig({
           { text: "Rolling it out", link: "/guide/rolling-out" },
           { text: "Working with agents", link: "/guide/workflow" },
           { text: "Proof and blast radius", link: "/guide/proof" },
+          { text: "Lessons from harness optimisation", link: "/guide/harness-lessons" },
         ],
       },
       {

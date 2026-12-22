@@ -24,10 +24,12 @@
     "knip": "knip",
     "dup": "jscpd",
     "blast-radius": "bash scripts/blast-radius.sh",
-    "verify:fast": "npm run typecheck && npm run lint && npm run test",
+    "verify:fast": "npm run typecheck && npm run lint && npm run test && npm run guard",
     "verify": "npm run verify:fast && npm run format:check && npm run lint:deps && npm run test:int && npm run knip && npm run dup && npm run test:e2e",
     "dev:api": "npm run dev -w apps/api",
-    "dev:web": "npm run dev -w apps/web"
+    "dev:web": "npm run dev -w apps/web",
+    "guard": "node scripts/guard.mjs",
+    "agent-eval": "node scripts/agent-eval.mjs"
   },
   "devDependencies": {
     "@aws-sdk/client-dynamodb": "^3.1194.0",

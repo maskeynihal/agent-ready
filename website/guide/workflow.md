@@ -51,7 +51,7 @@ The setup should get better each time an agent uses it, so two skills close the 
 
 ### `retro`
 
-This is the last step of every task. The agent answers seven short questions:
+This is the last step of every task. The agent first names the outcome: `done`, `not landed` (stopped before `verify` passed or without the proof), `wrong`, `broke something` or `stuck`. Then it answers seven short questions:
 - which instructions it bent or skipped;
 - which were missing or wrong for this repo;
 - what passed locally but could fail in CI;
@@ -65,6 +65,12 @@ It appends the answers to `docs/agent-retros.md` and proposes one concrete chang
 ### `improve-setup`
 
 Run it every couple of weeks, or when you ask. It reads the retros, review comments on agent PRs and CI failures. It groups the problems by cause, ranks them by how often they happened, and opens one PR with the smallest fixes. A check beats advice, and one precise line beats a paragraph. It marks the retros it used as applied, so the next run starts fresh.
+
+It counts the outcomes first: `not landed` and `stuck` usually come from the setup, not the task. When `evals/tasks.json` has tasks, it tests each fix on its own branch with `eval-setup` and keeps only the ones that win.
+
+### `eval-setup`
+
+Measures a setup change before it's kept. It runs the same past tasks with the current setup and the proposed one, three times each, scores every run with checks the agent never saw, and keeps the change only if it wins by more than the margin and the noise. A held-out set of tasks confirms a change before it is merged. See [lessons from harness optimisation](/guide/harness-lessons) for where this comes from, and `evals/README.md` in your repo for the commands.
 
 These came out of the [before-and-after test](/example/before-after), where the kit's runs:
 - made changes nobody asked for;
@@ -81,7 +87,7 @@ Each of those is now a retro question, and the fixes go back into the setup.
 | After each file edit          | Prettier formats the file          | Prettier formats the file                 |
 | When the agent says it's done | Runs `verify:fast`; on failure sends the errors back as a follow-up | Runs `verify:fast`; on failure blocks the stop with the errors |
 
-The stop hooks skip the check when nothing has changed, and give up after three rounds so an agent can't loop for ever. The message always says to fix the errors without weakening tests, lint rules or TypeScript settings.
+The stop hooks skip the check when nothing has changed, and give up after three rounds so an agent can't loop for ever. When the errors are the same as last time, they tell the agent its fix isn't working and to try something else. When Claude Code gives up, you see a warning that the checks still fail, so unfinished work doesn't pass for done. `verify:fast` includes the guard, so the hooks also catch a skipped test or a rule switched off. The message always says to fix the errors without weakening tests, lint rules or TypeScript settings.
 
 ## Boundaries
 

@@ -3,6 +3,7 @@
 import path from "node:path";
 import readline from "node:readline/promises";
 import { parseArgs } from "node:util";
+import { doctor } from "../lib/doctor.mjs";
 import { applyPlan, installAndFormat, makePlan, MODULES } from "../lib/install.mjs";
 
 const HELP = `agent-ready: set up a repo so AI coding agents reuse your code, test their work
@@ -10,6 +11,7 @@ and show proof in every PR.
 
 Usage
   npx github:maskeynihal/agent-ready init [folder] [options]
+  npx github:maskeynihal/agent-ready doctor [folder]
   npx github:maskeynihal/agent-ready list
 
 Options
@@ -23,6 +25,10 @@ Options
   --no-install      Don't run the package manager's install afterwards
   -y, --yes         Don't ask before writing
   -h, --help        Show this help
+
+doctor checks that the setup is wired up: every script the agent files name exists,
+verify runs every check, hooks exist and are executable, CLAUDE.md imports AGENTS.md,
+skills have a name and description. It exits 1 if anything is broken.
 
 Existing files and scripts are kept unless you pass --force. What was added is
 recorded in .agent-ready.json.`;
@@ -89,6 +95,7 @@ function nextSteps(plan, installed) {
   if (!installed) console.log(`  - Install the new dev dependencies: ${plan.pm} install`);
   console.log("  - Fill in the project paragraph in AGENTS.md and the lists in docs/inventory.md.");
   console.log(`  - Run ${run} verify:fast, fix or allow-list what it finds, then ${run} verify.`);
+  console.log("  - Check the wiring any time with: npx github:maskeynihal/agent-ready doctor");
   console.log("  - Commit in small steps (agent brief, lint, tests, CI) so reviews stay readable.");
   console.log("  - Read the guide: https://github.com/maskeynihal/agent-ready#after-installing");
 }
@@ -105,6 +112,16 @@ async function main() {
   const [command = "help", target] = positionals;
   if (values.help || command === "help") {
     console.log(HELP);
+    return;
+  }
+  if (command === "doctor") {
+    const { root, errors, warnings } = doctor(target ?? ".");
+    const shown = path.relative(process.cwd(), root);
+    console.log(`agent-ready doctor: ${shown.startsWith("..") ? root : shown || "."}`);
+    for (const e of errors) console.log(`  x ${e}`);
+    for (const w of warnings) console.log(`  ! ${w}`);
+    console.log(errors.length ? `\n${errors.length} problem(s) to fix.` : "\nThe agent setup is wired up.");
+    if (errors.length) process.exitCode = 1;
     return;
   }
   if (command === "list") {

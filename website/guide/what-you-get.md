@@ -1,6 +1,6 @@
 # What you get
 
-The kit comes in nine parts. You get all of them unless you choose otherwise with `--only` or `--skip`. Run `npx github:maskeynihal/agent-ready list` to see them.
+The kit comes in ten parts. You get all of them unless you choose otherwise with `--only` or `--skip`. Run `npx github:maskeynihal/agent-ready list` to see them.
 
 ## `agents`: the brief and the skills
 
@@ -12,6 +12,9 @@ The kit comes in nine parts. You get all of them unless you choose otherwise wit
 | `.agents/skills/feature-workflow/`      | Understand, plan (and wait for a yes), build test-first in thin slices, verify, prove.           |
 | `.agents/skills/fix-bug/`               | Reproduce with a failing test, explain the cause, fix it, check for the same bug elsewhere.      |
 | `.agents/skills/pr-proof/`              | Collect proof and blast radius and fill the PR template.                                         |
+| `.agents/skills/retro/`                 | After each task, record what went wrong and propose a fix to the setup.                          |
+| `.agents/skills/improve-setup/`         | Turn retros into one reviewed, measured change to the setup.                                     |
+| `.agents/skills/eval-setup/`            | Measure a setup change on past tasks before keeping it.                                          |
 
 Skills use the [Agent Skills](https://agentskills.io) format (`SKILL.md`).
 
@@ -70,8 +73,18 @@ Script: `test:e2e`.
 - `knip.json`: unused files, exports and dependencies (workspace-aware).
 - `.jscpd.json`: fails above 3% duplicated code.
 - `scripts/blast-radius.sh`: a Markdown report for the current branch. [See an example](/guide/proof#blast-radius).
+- `scripts/guard.mjs`: fails when a branch makes a check weaker instead of passing it: a skipped or focused test, a deleted test whose code is still there, a lowered coverage threshold, a lint rule switched off, a strict TypeScript flag turned off, a check dropped from `verify`, or a lint suppression with no reason. It runs in `verify:fast`, so the stop hooks run it, and in CI. A human can allow a case with `guard-ok: <reason>` on the line or a `Guard-ok: <reason>` commit trailer. [Why it exists](/guide/harness-lessons).
 
-Scripts: `lint:deps`, `knip`, `dup`, `blast-radius`.
+Scripts: `lint:deps`, `knip`, `dup`, `blast-radius`, `guard`.
+
+## `evals`: measure a setup change before keeping it
+
+- `evals/tasks.json`: past tasks (a base commit, the original request, a check that proves it done, the files it may touch), split into `dev` and `holdout`. Empty until you add some.
+- `evals/checks/<task>/`: the hidden checks, copied in only while a run is scored.
+- `scripts/agent-eval.mjs`: `prepare` a run in its own git worktree with the setup under test, `score` it (hidden check, `verify`, guard, files out of scope, minutes, tokens), and `compare` two setups over three trials each.
+- `evals/README.md`: how to pick tasks and read the results.
+
+Script: `agent-eval`. The `eval-setup` skill walks through it. [Why it exists](/guide/harness-lessons).
 
 ## `ci`: GitHub Actions and the PR template
 
@@ -80,7 +93,7 @@ Scripts: `lint:deps`, `knip`, `dup`, `blast-radius`.
 
 ## The two scripts that tie it together
 
-- `verify:fast`: typecheck, lint, unit and React tests.
+- `verify:fast`: typecheck, lint, unit and React tests, and the guard.
 - `verify`: `verify:fast`, then format, architecture rules, integration tests, dead code, duplication and e2e.
 
 Both only include the parts you installed.
