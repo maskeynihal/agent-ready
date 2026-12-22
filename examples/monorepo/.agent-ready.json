@@ -16,6 +16,7 @@
   "web": "apps/web",
   "api": "apps/api",
   "files": [
+    ".agents/hooks/verify-state.sh",
     ".agents/skills/eval-setup/SKILL.md",
     ".agents/skills/feature-workflow/SKILL.md",
     ".agents/skills/fix-bug/SKILL.md",
@@ -38,6 +39,7 @@
     ".dependency-cruiser.cjs",
     ".github/pull_request_template.md",
     ".github/workflows/ci.yml",
+    ".github/workflows/guard.yml",
     ".jscpd.json",
     ".prettierignore",
     ".prettierrc.json",

@@ -42,7 +42,7 @@ For each slice:
 
 ## 4. Verify the whole change
 
-- `__RUN__ verify` (typecheck, lint, format, unit, integration, e2e, knip, duplication).
+- `__RUN__ verify` (every check the repo has).
 - For UI changes, run the e2e test for the journey and keep the trace or a screenshot.
 
 ## 5. Prove it

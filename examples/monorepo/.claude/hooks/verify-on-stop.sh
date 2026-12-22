@@ -6,14 +6,22 @@
 set -uo pipefail
 cd "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 session="$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).session_id||"x"))}catch{process.stdout.write("x")}})')"
-# Nothing changed: nothing to check.
-if git diff --quiet HEAD -- . 2>/dev/null && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+# Nothing changed, or this exact code already passed: nothing to check. Committed work counts.
+state=.agents/hooks/verify-state.sh
+if [ -x "$state" ] && ! "$state" needed; then exit 0; fi
+# No checks to run is a setup problem the agent can't fix by editing code: tell the human.
+if ! node -e 'process.exit(JSON.parse(require("fs").readFileSync("package.json","utf8")).scripts?.["verify:fast"]?0:1)' 2>/dev/null; then
+  echo '{"systemMessage":"This work was not checked: package.json has no verify:fast script. Add one that runs your typecheck, lint and tests."}'
   exit 0
 fi
 counter="${TMPDIR:-/tmp}/verify-on-stop-${session//[^A-Za-z0-9_-]/}"
 tries="$(cat "$counter" 2>/dev/null || echo 0)"
 out="$(npm run verify:fast 2>&1)"; code=$?
-if [ $code -eq 0 ]; then rm -f "$counter" "$counter.sig"; exit 0; fi
+if [ $code -eq 0 ]; then
+  rm -f "$counter" "$counter.sig"
+  if [ -x "$state" ]; then "$state" passed; fi
+  exit 0
+fi
 tail_out="$(printf '%s' "$out" | tail -n 60)"
 if [ "$tries" -ge 3 ]; then
   rm -f "$counter" "$counter.sig"

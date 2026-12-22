@@ -1,0 +1,40 @@
+name: Guard
+
+# Fails a pull request that weakens a check (scripts/guard.mjs). Exceptions marked guard-ok
+# fail too, until a person adds the "guard-approved" label. Make this job a required check,
+# and have CODEOWNERS cover .github/ and scripts/guard.mjs, because a pull request runs its
+# own version of this file.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: No weakened checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the guard compares the branch with its base
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run the base branch's guard
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          GUARD_APPROVAL: ${{ contains(github.event.pull_request.labels.*.name, 'guard-approved') && 'given' || 'required' }}
+        run: |
+          # The base branch's copy, so this branch can't edit the guard that judges it.
+          # The pull request that installs the kit has no such copy yet: use its own.
+          if ! git show "$BASE:scripts/guard.mjs" > "$RUNNER_TEMP/guard.mjs" 2>/dev/null; then
+            cp scripts/guard.mjs "$RUNNER_TEMP/guard.mjs"
+          fi
+          node "$RUNNER_TEMP/guard.mjs" "$BASE"

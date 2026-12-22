@@ -21,7 +21,12 @@
 
 ## Blast radius
 
+# @if script-blast-radius
 <!-- Paste `__RUN__ blast-radius`, then say in plain words what could break. -->
+# @endif
+# @if !script-blast-radius
+<!-- List what depends on the change, then say in plain words what could break. -->
+# @endif
 <details><summary>Affected modules report</summary>
 
 ```
@@ -50,6 +55,14 @@
 
 <!-- Agents: from the retro skill. What slowed you down or went wrong, and the one change to AGENTS.md, a rule, a skill or the inventory that would have helped. Also added to docs/agent-retros.md. -->
 
+# @if script-guard
+## Guard exceptions
+
+<!-- Every guard-ok comment or Guard-ok trailer, why, and who agreed. A human accepts them with the `guard-approved` label. -->
+
+- None
+
+# @endif
 ## Notes for the reviewer
 
 <!-- Anything unsure, untested, or worth a close look. Say if an AI agent wrote most of this. -->

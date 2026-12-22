@@ -29,6 +29,7 @@ Skills use the [Agent Skills](https://agentskills.io) format (`SKILL.md`).
 | `.cursor/rules/dynamodb.mdc`     | For the data layer: one table definition, key helpers, the access-pattern list.                   |
 | `.cursor/rules/testing.mdc`      | For tests: red then green, test behaviour, one journey per e2e test, never loosen a test.         |
 | `.cursor/hooks.json`, `hooks/`   | Format each edited file; run `verify:fast` when the agent stops and send failures back.           |
+| `.agents/hooks/verify-state.sh`  | Shared with Claude Code: decides whether the code still needs checking.                            |
 | `.cursor/BUGBOT.md`              | What Bugbot should flag in review.                                                                 |
 
 ## `claude`: the same for Claude Code
@@ -38,6 +39,7 @@ Skills use the [Agent Skills](https://agentskills.io) format (`SKILL.md`).
 | `CLAUDE.md`              | Imports `AGENTS.md`, and points Claude Code at the skills and rules.                     |
 | `.claude/settings.json`  | Hooks: format after each edit; on stop, run `verify:fast` and block the stop if it fails. |
 | `.claude/hooks/`         | The hook scripts.                                                                        |
+| `.agents/hooks/verify-state.sh` | Shared with Cursor: decides whether the code still needs checking.                |
 
 ## `quality`: TypeScript, ESLint, Prettier
 
@@ -49,7 +51,7 @@ Scripts: `typecheck`, `lint`, `lint:fix`, `format`, `format:check`.
 
 ## `tests`: Vitest
 
-`vitest.config.ts` with projects: `unit` (Node) and `web` (jsdom with Testing Library). Coverage thresholds start at 60% and [only go up](/reference/customising#coverage-ratchet).
+`vitest.config.ts` with projects: `unit` (Node) and `web` (jsdom with Testing Library). Coverage thresholds start at 0 and [only go up](/reference/customising#coverage-ratchet).
 
 Scripts: `test`, `test:watch`, `test:cov`.
 
@@ -73,7 +75,7 @@ Script: `test:e2e`.
 - `knip.json`: unused files, exports and dependencies (workspace-aware).
 - `.jscpd.json`: fails above 3% duplicated code.
 - `scripts/blast-radius.sh`: a Markdown report for the current branch. [See an example](/guide/proof#blast-radius).
-- `scripts/guard.mjs`: fails when a branch makes a check weaker instead of passing it: a skipped or focused test, a deleted test whose code is still there, a lowered coverage threshold, a lint rule switched off, a strict TypeScript flag turned off, a check dropped from `verify`, a lint suppression with no reason, a banned import or architecture rule removed, or a comment that marks a workaround (`HACK`, `FIXME`, "workaround"). A `TODO` with no issue gets a warning. It runs in `verify:fast`, so the stop hooks run it, and in CI. A human can allow a case with `guard-ok: <reason>` on the line or a `Guard-ok: <reason>` commit trailer. [Why it exists](/guide/harness-lessons).
+- `scripts/guard.mjs`: fails when a branch makes a check weaker instead of passing it: a skipped or focused test, a deleted test whose code is still there, a lowered coverage threshold, a lint rule or strict TypeScript flag switched off or deleted, source files ignored by a check, a check dropped from `verify` or CI, a lint suppression with no reason, a banned import or architecture rule removed, a comment that marks a workaround (`HACK`, `FIXME`, "workaround"), or a change to the guard or stop hooks themselves. A `TODO` with no issue gets a warning. It runs in `verify:fast`, so the stop hooks run it, and in CI. [Exceptions need a human](/guide/workflow#guard-exceptions). [Why it exists](/guide/harness-lessons).
 
 Scripts: `lint:deps`, `knip`, `dup`, `blast-radius`, `guard`.
 
@@ -89,6 +91,7 @@ Script: `agent-eval`. The `eval-setup` skill walks through it. [Why it exists](/
 ## `ci`: GitHub Actions and the PR template
 
 - `.github/workflows/ci.yml`: checks; unit and integration tests with coverage; e2e with the report uploaded; the blast-radius report in the job summary on pull requests.
+- `.github/workflows/guard.yml` (with `guards`): runs the base branch's copy of the guard on each pull request, and fails exceptions until someone adds the `guard-approved` label.
 - `.github/pull_request_template.md`: before and after, proof, blast radius, reuse check.
 
 ## The two scripts that tie it together

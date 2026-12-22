@@ -16,5 +16,6 @@ Fill `.github/pull_request_template.md`. Every section needs evidence, not claim
    - how to roll back.
 5. Reuse check: name any new helper or dependency and why nothing in `docs/inventory.md` fitted.
 6. Scope check: list every changed file the request didn't need under "Changes outside the request", with a reason, or revert it. Coverage-threshold changes from the ratchet go in their own commit. Call out any behaviour change to existing code (for example "a malformed stored item now returns 500").
-7. Note anything you were unsure about or did not test, and anything that passed locally but depends on your machine (ports, credentials, DynamoDB Local flags).
-8. Then run the `retro` skill and put its proposal under "Retro".
+7. Run `npm run guard`. If it lists exceptions, name each one and who agreed to it, so the reviewer can decide on the `guard-approved` label. Never add the label yourself.
+8. Note anything you were unsure about or did not test, and anything that passed locally but depends on your machine (ports, credentials, DynamoDB Local flags).
+9. Then run the `retro` skill and put its proposal under "Retro".

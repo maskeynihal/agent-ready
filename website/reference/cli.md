@@ -42,7 +42,7 @@ Checks the wiring, the way a test catches a broken import. An agent setup that i
 
 - a file the agents read (`AGENTS.md`, `CLAUDE.md`, skills, rules, hooks, workflows) names a script that `package.json` doesn't have;
 - there is no `verify`, or `verify` skips a check script the repo has (`typecheck`, `lint`, `test`, `guard`, `format:check`, `lint:deps`, `test:int`, `knip`, `dup`, `test:e2e`);
-- a hook in `.claude/settings.json` or `.cursor/hooks.json` points at a missing or non-executable script;
+- a hook in `.claude/settings.json` or `.cursor/hooks.json` points at a missing or non-executable script, or `.agents/hooks/verify-state.sh`, which the stop hooks use, is missing or not executable;
 - `CLAUDE.md` doesn't import `@AGENTS.md`;
 - a skill has no `SKILL.md`, or its `name` doesn't match its folder, or it has no description;
 - an installed file still has a template token or `@if` marker;
@@ -54,7 +54,7 @@ It warns about the placeholder project paragraph, an `AGENTS.md` over 150 lines,
 
 - Overwrite a file or script you already have, unless you pass `--force`.
 - Remove anything.
-- Change your existing dependencies' versions. It only adds dev dependencies you don't have.
+- Change your existing dependencies' versions, except an older Vitest that the kit's test tooling can't work with. The plan lists that upgrade before anything is written.
 
 ## `.agent-ready.json`
 

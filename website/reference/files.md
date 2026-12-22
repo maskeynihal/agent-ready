@@ -24,7 +24,7 @@
 | `verify`       | `verify:fast`, `format:check`, `lint:deps`, `test:int`, `knip`, `dup`, `test:e2e` | all |
 | `dev:api`, `dev:web` | each workspace's `dev` script, when the API and web app are workspaces that have one | `e2e` |
 
-`verify:fast` and `verify` include only the scripts of the parts you installed.
+`verify:fast` and `verify` include only the scripts of the parts you installed. If you install only agent files, they are built from the check scripts you already have; a `test` script that is plain `vitest` gets `--run` so it ends.
 
 ## Dev dependencies
 

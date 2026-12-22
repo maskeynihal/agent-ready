@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
+import { doctor } from "../lib/doctor.mjs";
 import { applyConditions, applyPlan, makePlan } from "../lib/install.mjs";
 
 function scratch(files = {}) {
@@ -50,7 +51,7 @@ describe("init on a plain npm repo", () => {
   });
 
   it("makes hook and report scripts executable", () => {
-    for (const f of [".cursor/hooks/format.sh", ".cursor/hooks/verify-on-stop.sh", ".claude/hooks/verify-on-stop.sh", "scripts/blast-radius.sh"]) {
+    for (const f of [".cursor/hooks/format.sh", ".cursor/hooks/verify-on-stop.sh", ".claude/hooks/verify-on-stop.sh", "scripts/blast-radius.sh", ".agents/hooks/verify-state.sh"]) {
       assert.ok(fs.statSync(path.join(dir, f)).mode & 0o100, `${f} should be executable`);
     }
   });
@@ -111,12 +112,57 @@ describe("choosing parts", () => {
     assert.doesNotMatch(pkgOf(dir).scripts.verify, /test:int|test:e2e/);
   });
 
+  it("agent files alone build verify from the checks the repo already has", () => {
+    const dir = scratch({
+      "package.json": {
+        name: "own",
+        scripts: { "type-check": "tsc", lint: "eslint .", test: "vitest", "format:check": "prettier --check ." },
+      },
+      "apps/web/x": "",
+      "apps/api/x": "",
+    });
+    applyPlan(makePlan({ target: dir, only: "agents,cursor,claude" }));
+    const { scripts } = pkgOf(dir);
+    assert.equal(scripts["verify:fast"], "npm run type-check && npm run lint && npm run test -- --run");
+    assert.equal(scripts.verify, "npm run verify:fast && npm run format:check");
+    assert.deepEqual(doctor(dir).errors, []);
+    assert.doesNotMatch(read(dir, "AGENTS.md"), /DynamoDB|guard|test:e2e/);
+  });
+
+  it("agent files alone keep your own verify, and warn when there is nothing to run", () => {
+    const mine = scratch({ "package.json": { name: "own", scripts: { verify: "make check" } } });
+    applyPlan(makePlan({ target: mine, only: "claude" }));
+    assert.equal(pkgOf(mine).scripts.verify, "make check");
+    assert.equal(pkgOf(mine).scripts["verify:fast"], "npm run verify");
+    const watching = scratch({ "package.json": { name: "w", scripts: { lint: "eslint .", test: "jest --watch" } } });
+    const plan = makePlan({ target: watching, only: "claude" });
+    assert.equal(plan.scripts.find((s) => s.name === "verify:fast").value, "npm run lint");
+    assert.ok(plan.warnings.some((w) => /"test" watches/.test(w)));
+    const none = makePlan({ target: scratch({ "package.json": { name: "n" } }), only: "claude" });
+    assert.ok(none.warnings.some((w) => /No check scripts found/.test(w)));
+  });
+
+  it("refreshing the agent files later keeps the commands the repo has", () => {
+    const dir = basicRepo();
+    applyPlan(makePlan({ target: dir }));
+    const before = read(dir, "AGENTS.md");
+    applyPlan(makePlan({ target: dir, only: "agents", force: true }));
+    assert.equal(read(dir, "AGENTS.md"), before);
+  });
+
+  it("adds the guard workflow only with the guard", () => {
+    const dir = basicRepo();
+    applyPlan(makePlan({ target: dir, skip: "guards" }));
+    assert.ok(has(dir, ".github/workflows/ci.yml") && !has(dir, ".github/workflows/guard.yml"));
+  });
+
   it("--only agents,cursor writes just the agent files", () => {
     const dir = basicRepo();
     applyPlan(makePlan({ target: dir, only: "agents,cursor" }));
     assert.ok(has(dir, "AGENTS.md") && has(dir, ".cursor/hooks.json"));
     assert.ok(!has(dir, "eslint.config.mjs") && !has(dir, "CLAUDE.md"));
-    assert.equal(pkgOf(dir).scripts.verify, undefined);
+    assert.equal(pkgOf(dir).scripts["verify:fast"], "npm run lint");
+    assert.equal(pkgOf(dir).scripts.typecheck, undefined);
   });
 
   it("a partial re-run with --force keeps every check in verify", () => {

@@ -6,12 +6,12 @@ On a new project, install everything and you're done. On an existing codebase, t
 
 1. **Agent brief.** Commit `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/`, `.agents/skills/` and `docs/inventory.md`. Fill in the project paragraph and the inventory. Agents improve straight away, before any check is turned on.
 2. **Format once.** Run `npm run format` and commit it on its own, so the next diffs show real changes.
-3. **Lint.** If there are hundreds of errors, set the noisiest rules to `"warn"` in `eslint.config.mjs`, list them in a ticket, and turn them back to `"error"` one at a time. `--max-warnings=0` stays, so warnings still need to reach zero before you merge.
+3. **Lint.** If there are hundreds of errors, set the noisiest rules to `"warn"` in `eslint.config.mjs`, list them in a ticket, and turn them back to `"error"` one at a time. `--max-warnings=0` stays, so warnings still need to reach zero before you merge. Once the kit is on your main branch, the guard treats a rule set to `"warn"` or a strict flag taken out as weakening, so make those changes in the pull request that installs the config, or [declare an exception](/guide/workflow#guard-exceptions).
 4. **Strict TypeScript.** If the stricter flags produce too many errors, turn on `strict` first, then `noUncheckedIndexedAccess`, then `exactOptionalPropertyTypes`, each in its own change.
 5. **Tests.** Write one integration test per repository module with `createTestTable()`. Coverage thresholds start low and rise by themselves.
 6. **End-to-end.** Cover the two or three journeys that matter most.
 7. **Guards.** Fix or allow-list what dependency-cruiser, knip and jscpd find on the first run.
-8. **CI.** Make the `checks` and `test` jobs required in branch protection first. Add `e2e` once it's stable.
+8. **CI.** Make the `checks`, `test` and guard ("No weakened checks") jobs required in branch protection first. Create the `guard-approved` label, and add `.github/` and `scripts/guard.mjs` to `CODEOWNERS` ([why](/guide/workflow#guard-exceptions)). Add `e2e` once it's stable.
 9. **Hooks.** Once `verify:fast` is green, the stop hooks start holding agents to it.
 
 ## Things to check after installing

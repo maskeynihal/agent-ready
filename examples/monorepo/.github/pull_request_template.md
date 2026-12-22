@@ -50,6 +50,12 @@
 
 <!-- Agents: from the retro skill. What slowed you down or went wrong, and the one change to AGENTS.md, a rule, a skill or the inventory that would have helped. Also added to docs/agent-retros.md. -->
 
+## Guard exceptions
+
+<!-- Every guard-ok comment or Guard-ok trailer, why, and who agreed. A human accepts them with the `guard-approved` label. -->
+
+- None
+
 ## Notes for the reviewer
 
 <!-- Anything unsure, untested, or worth a close look. Say if an AI agent wrote most of this. -->

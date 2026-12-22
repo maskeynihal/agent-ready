@@ -10,13 +10,21 @@ status="$(field status)"
 conversation="$(field conversation_id)"
 # Only check runs the agent finished normally.
 if [ "$status" != "completed" ]; then echo '{}'; exit 0; fi
-# Nothing changed: nothing to check.
-if git diff --quiet HEAD -- . 2>/dev/null && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+# Nothing changed, or this exact code already passed: nothing to check. Committed work counts.
+state=.agents/hooks/verify-state.sh
+if [ -x "$state" ] && ! "$state" needed; then echo '{}'; exit 0; fi
+# No checks to run is a setup problem the agent can't fix by editing code: don't send it back.
+if ! node -e 'process.exit(JSON.parse(require("fs").readFileSync("package.json","utf8")).scripts?.["verify:fast"]?0:1)' 2>/dev/null; then
+  echo "This work was not checked: package.json has no verify:fast script." >&2
   echo '{}'; exit 0
 fi
 sigfile="${TMPDIR:-/tmp}/verify-on-stop-cursor-${conversation//[^A-Za-z0-9_-]/}.sig"
 out="$(__RUN__ verify:fast 2>&1)"; code=$?
-if [ $code -eq 0 ]; then rm -f "$sigfile"; echo '{}'; exit 0; fi
+if [ $code -eq 0 ]; then
+  rm -f "$sigfile"
+  if [ -x "$state" ]; then "$state" passed; fi
+  echo '{}'; exit 0
+fi
 tail_out="$(printf '%s' "$out" | tail -n 60)"
 # Same errors as last time? Ignore timings so a rerun of the same failure matches.
 sig="$(printf '%s' "$tail_out" | sed -E 's/[0-9]+(\.[0-9]+)?[[:space:]]*(ms|s)\b//g' | cksum | cut -d' ' -f1)"

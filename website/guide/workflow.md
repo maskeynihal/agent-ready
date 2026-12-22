@@ -87,7 +87,21 @@ Each of those is now a retro question, and the fixes go back into the setup.
 | After each file edit          | Prettier formats the file          | Prettier formats the file                 |
 | When the agent says it's done | Runs `verify:fast`; on failure sends the errors back as a follow-up | Runs `verify:fast`; on failure blocks the stop with the errors |
 
-The stop hooks skip the check when nothing has changed, and give up after three rounds so an agent can't loop for ever. When the errors are the same as last time, they tell the agent its fix isn't working and to try something else. When Claude Code gives up, you see a warning that the checks still fail, so unfinished work doesn't pass for done. `verify:fast` includes the guard, so the hooks also catch a skipped test or a rule switched off. The message always says to fix the errors without weakening tests, lint rules or TypeScript settings.
+The stop hooks compare your code with the base branch, committed or not, so committing work doesn't skip the check. They skip it when nothing differs from the base, or when this exact code already passed. If `package.json` has no `verify:fast`, they don't block the agent; Claude Code shows you a warning that the work wasn't checked. They give up after three rounds so an agent can't loop for ever. When the errors are the same as last time, they tell the agent its fix isn't working and to try something else. When Claude Code gives up, you see a warning that the checks still fail, so unfinished work doesn't pass for done. `verify:fast` includes the guard, so the hooks also catch a skipped test or a rule switched off. The message always says to fix the errors without weakening tests, lint rules or TypeScript settings.
+
+## Guard exceptions
+
+Sometimes weakening a check is right: a rule that doesn't fit, a flaky test to park. That is a human's call, so an exception takes two steps:
+
+1. **Declare it.** Add `guard-ok: <reason>` to the line. For something you removed, add a comment to the same file that names it, for example `// guard-ok: no-console is noise in this CLI`. To cover the whole branch, or a file with no comments such as `package.json`, add a `Guard-ok: <reason>` trailer to a commit message. The guard then passes locally and lists the exception.
+2. **Approve it.** In CI the guard job still fails until a person adds the `guard-approved` label to the pull request. The label accepts declared exceptions only; anything undeclared still fails. It covers the whole pull request, so look again if more exceptions arrive after you add it.
+
+`pr-proof` lists the exceptions in the PR, and `AGENTS.md` tells agents not to declare or approve one without asking.
+
+The guard job runs the base branch's copy of `scripts/guard.mjs`, so a branch can't edit the guard that judges it. Two gaps need your repository settings:
+
+- **The workflow file.** A pull request runs its own version of `.github/workflows/guard.yml`. Make the job ("No weakened checks") a required check, and require a code owner's review for `.github/` and `scripts/guard.mjs`.
+- **The label.** An agent that uses your GitHub login can add labels as you. Give agents their own account, and rely on a required review from someone else.
 
 ## Boundaries
 
