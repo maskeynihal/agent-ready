@@ -8,9 +8,15 @@
 //            - a lint rule switched to "off" or "warn" in an existing ESLint config
 //            - a strict TypeScript flag set to false in an existing tsconfig
 //            - a lint-suppression comment without a reason, or a ts-nocheck comment
+//            - a lint restriction (a banned import, global or property) removed from an ESLint
+//              config, or an architecture rule removed or lowered below "error" in
+//              .dependency-cruiser.cjs
+//            - a comment that marks a workaround (HACK, XXX, FIXME, "workaround"): agents read
+//              such notes as permission and copy the workaround, so fix the cause instead
 //            - a check dropped from verify or verify:fast, or "|| true" or --passWithNoTests
 //              added to a check script
 //   warnings - assertions removed from a test file, an end-to-end spec deleted
+//            - a TODO comment that doesn't point to an issue (#123, ABC-123 or a link)
 //
 // Why a script and not a sentence in AGENTS.md: agents follow checks more reliably than
 // advice, and a search that keeps whatever scores best will find any shortcut the checks
@@ -38,6 +44,15 @@ const THRESHOLD = /\b(lines|functions|branches|statements)\s*:\s*(\d+(?:\.\d+)?)
 const ESLINT_CONFIG = /(^|\/)(?:eslint\.config\.[cm]?[jt]s|\.eslintrc(?:\.[a-z]+)?)$/;
 const RULE_OFF = /["']([@\w/-]+)["']\s*:\s*\[?\s*(?:["'](?:off|warn)["']|[01]\b)/;
 const TSCONFIG = /(^|\/)tsconfig[\w.-]*\.json$/;
+const DEPCRUISE_CONFIG = /(^|\/)\.dependency-cruiser\.[cm]?js$/;
+const RESTRICTION_KEY = /\b(name|group|property)\s*:\s*(\[[^\]]*\]|"[^"]*"|'[^']*')/g;
+const DEP_RULE_NAME = /\bname\s*:\s*["']([\w-]+)["']/;
+const SEVERITY_ERROR = /\bseverity\s*:\s*["']error["']/;
+const COMMENT = /(?:(?<!:)\/\/|\/\*|^\s*\*)(.*)$/;
+const WORKAROUND_UPPER = /\b(?:HACK|XXX|FIXME)\b/;
+const WORKAROUND_WORD = /\bwork[- ]?around\b/i;
+const TODO = /\bTODO\b/;
+const ISSUE_REF = /#\d+|\b[A-Z][A-Z0-9]+-\d+\b|https?:\/\//;
 const STRICT_FLAG =
   /"(strict\w*|noImplicit\w+|noUnchecked\w+|noUnused\w+|exactOptionalPropertyTypes|noFallthroughCasesInSwitch|noPropertyAccessFromIndexSignature|useUnknownInCatchVariables|alwaysStrict)"\s*:\s*false/;
 const CHECK_SCRIPT =
@@ -135,6 +150,21 @@ function lineChecks(file, report) {
     }
     if (CODE_FILE.test(file.path) && NOCHECK.test(text))
       report.error(at, "type checking switched off for the file");
+    if (CODE_FILE.test(file.path)) commentChecks(at, text, report);
+  }
+}
+
+/** Notes that excuse a workaround become precedent for the next agent. */
+function commentChecks(at, text, report) {
+  const comment = COMMENT.exec(text)?.[1];
+  if (comment === undefined) return;
+  if (WORKAROUND_UPPER.test(comment) || WORKAROUND_WORD.test(comment)) {
+    report.error(
+      at,
+      "comment marks a workaround: fix the cause, or stop and say what blocks you (the next agent copies it)",
+    );
+  } else if (TODO.test(comment) && !ISSUE_REF.test(comment)) {
+    report.warn(at, "TODO without an issue: link one (#123) or do it now");
   }
 }
 
@@ -182,6 +212,38 @@ function configWeakening(file, report) {
     const flag = TSCONFIG.test(file.path) ? STRICT_FLAG.exec(text) : null;
     if (flag) report.error(at, `TypeScript flag "${flag[1]}" set to false`);
   }
+}
+
+/** Banned imports, globals and properties that a branch takes out of an ESLint config. */
+function restrictionsRemoved(file, report) {
+  if (!ESLINT_CONFIG.test(file.path) || file.status !== "modified") return;
+  const keys = (lines) => {
+    const found = new Set();
+    for (const t of lines) {
+      if (OK.test(t)) continue;
+      for (const m of t.matchAll(RESTRICTION_KEY)) found.add(`${m[1]} ${m[2].replace(/\s+/g, "")}`);
+    }
+    return found;
+  };
+  const kept = keys(file.added.map((a) => a.text));
+  for (const key of keys(file.removed)) {
+    if (!kept.has(key)) report.error(file.path, `lint restriction ${key} removed`);
+  }
+}
+
+/** Architecture rules that a branch removes or lowers in .dependency-cruiser.cjs. */
+function architectureWeakened(file, report) {
+  if (!DEPCRUISE_CONFIG.test(file.path) || file.status !== "modified") return;
+  const added = file.added.map((a) => a.text).filter((t) => !OK.test(t));
+  const removed = file.removed.filter((t) => !OK.test(t));
+  const names = (lines) => new Set(lines.map((t) => DEP_RULE_NAME.exec(t)?.[1]).filter(Boolean));
+  const kept = names(added);
+  for (const name of names(removed)) {
+    if (!kept.has(name)) report.error(file.path, `architecture rule "${name}" removed`);
+  }
+  const errors = (lines) => lines.filter((t) => SEVERITY_ERROR.test(t)).length;
+  const lost = errors(removed) - errors(added);
+  if (lost > 0) report.error(file.path, `${lost} architecture rule(s) no longer at "error"`);
 }
 
 function runsOf(command) {
@@ -241,6 +303,8 @@ function collect(base) {
     assertionsRemoved(file, report);
     thresholds(file, report);
     configWeakening(file, report);
+    restrictionsRemoved(file, report);
+    architectureWeakened(file, report);
     packageScripts(file, base.sha, report);
   }
   return { files, problems };

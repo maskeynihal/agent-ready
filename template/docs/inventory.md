@@ -24,4 +24,5 @@ Add a line whenever you add something reusable. Keep entries to one line.
 | DynamoDB keys                    | `__API_DIR__/src/db/keys.ts`    |
 | Table definition                 | `__API_DIR__/src/db/table.ts`   |
 | API client (web)                 | `__WEB_DIR__/src/api/client.ts` |
+| Effects and timers (web)         | a named hook in `__WEB_DIR__/src/hooks/` |
 | Test table for integration tests | `test/dynamodb/helpers.ts`   |

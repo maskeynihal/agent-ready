@@ -24,9 +24,9 @@ Skills use the [Agent Skills](https://agentskills.io) format (`SKILL.md`).
 | -------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `.cursor/rules/00-core.mdc`      | Always on: follow `AGENTS.md`, reuse first, small verified steps, what "done" means.              |
 | `.cursor/rules/typescript.mdc`   | For `*.ts(x)`: no `any`, schemas at trust boundaries, handle `undefined` from index access.       |
-| `.cursor/rules/react.mdc`        | For the web folder: hooks rules, the shared API client, tests by role and label.                  |
+| `.cursor/rules/react.mdc`        | For the web folder: hooks rules, where fetch, effects and timers live, tests by role and label.   |
 | `.cursor/rules/api.mdc`          | For the API folder: validate at the edge, thin handlers, data access only through repositories.   |
-| `.cursor/rules/dynamodb.mdc`     | For the data layer: one table definition, key helpers, no `Scan` in request paths.                |
+| `.cursor/rules/dynamodb.mdc`     | For the data layer: one table definition, key helpers, the access-pattern list.                   |
 | `.cursor/rules/testing.mdc`      | For tests: red then green, test behaviour, one journey per e2e test, never loosen a test.         |
 | `.cursor/hooks.json`, `hooks/`   | Format each edited file; run `verify:fast` when the agent stops and send failures back.           |
 | `.cursor/BUGBOT.md`              | What Bugbot should flag in review.                                                                 |
@@ -42,7 +42,7 @@ Skills use the [Agent Skills](https://agentskills.io) format (`SKILL.md`).
 ## `quality`: TypeScript, ESLint, Prettier
 
 - `tsconfig.base.json` with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` and more; separate configs for the API (`nodenext`) and the web app (`bundler`).
-- `eslint.config.mjs`: ESLint 10 flat config with typescript-eslint `strictTypeChecked`, React Hooks, SonarJS duplicate and complexity checks, banned imports, and the AWS SDK allowed only in the data layer.
+- `eslint.config.mjs`: ESLint 10 flat config with typescript-eslint `strictTypeChecked`, React Hooks, SonarJS duplicate and complexity checks, banned imports, and the AWS SDK allowed only in the data layer. In the web app, `fetch` is allowed only in `src/api/` and effects and timers only in named hooks in `src/hooks/`; the data layer can't `Scan` or hand-marshal; tests can't use test ids or fixed waits. Every message says what is wrong and how to fix it. [Why](/guide/checks-over-prose).
 - Prettier.
 
 Scripts: `typecheck`, `lint`, `lint:fix`, `format`, `format:check`.
@@ -69,11 +69,11 @@ Script: `test:e2e`.
 
 ## `guards`: architecture, dead code, copy-paste, blast radius
 
-- `.dependency-cruiser.cjs`: no cycles, web never imports API code, shared packages never import apps, AWS SDK only in the data layer, app code never imports tests.
+- `.dependency-cruiser.cjs`: no cycles, web never imports API code, shared packages never import apps, AWS SDK only in the data layer, app code never imports tests. `lint:deps` prints each rule's comment, which says how to fix it.
 - `knip.json`: unused files, exports and dependencies (workspace-aware).
 - `.jscpd.json`: fails above 3% duplicated code.
 - `scripts/blast-radius.sh`: a Markdown report for the current branch. [See an example](/guide/proof#blast-radius).
-- `scripts/guard.mjs`: fails when a branch makes a check weaker instead of passing it: a skipped or focused test, a deleted test whose code is still there, a lowered coverage threshold, a lint rule switched off, a strict TypeScript flag turned off, a check dropped from `verify`, or a lint suppression with no reason. It runs in `verify:fast`, so the stop hooks run it, and in CI. A human can allow a case with `guard-ok: <reason>` on the line or a `Guard-ok: <reason>` commit trailer. [Why it exists](/guide/harness-lessons).
+- `scripts/guard.mjs`: fails when a branch makes a check weaker instead of passing it: a skipped or focused test, a deleted test whose code is still there, a lowered coverage threshold, a lint rule switched off, a strict TypeScript flag turned off, a check dropped from `verify`, a lint suppression with no reason, a banned import or architecture rule removed, or a comment that marks a workaround (`HACK`, `FIXME`, "workaround"). A `TODO` with no issue gets a warning. It runs in `verify:fast`, so the stop hooks run it, and in CI. A human can allow a case with `guard-ok: <reason>` on the line or a `Guard-ok: <reason>` commit trailer. [Why it exists](/guide/harness-lessons).
 
 Scripts: `lint:deps`, `knip`, `dup`, `blast-radius`, `guard`.
 

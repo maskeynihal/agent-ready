@@ -31,6 +31,7 @@ export default defineConfig({
           { text: "Working with agents", link: "/guide/workflow" },
           { text: "Proof and blast radius", link: "/guide/proof" },
           { text: "Lessons from harness optimisation", link: "/guide/harness-lessons" },
+          { text: "Checks over prose", link: "/guide/checks-over-prose" },
         ],
       },
       {

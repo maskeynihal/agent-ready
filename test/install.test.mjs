@@ -169,7 +169,7 @@ describe("other layouts", () => {
     applyPlan(plan);
     assert.match(read(dir, ".cursor/rules/react.mdc"), /globs: "frontend\/\*\*\/\*\.\{ts,tsx\}"/);
     assert.match(read(dir, "server/tsconfig.json"), /"\.\.\/tsconfig\.base\.json"/);
-    assert.equal(pkgOf(dir).scripts["lint:deps"], "depcruise frontend server --config .dependency-cruiser.cjs");
+    assert.equal(pkgOf(dir).scripts["lint:deps"], "depcruise frontend server --config .dependency-cruiser.cjs --output-type err-long");
   });
 
   it("sets up knip workspaces and dev scripts in an npm workspace", () => {
@@ -185,7 +185,7 @@ describe("other layouts", () => {
     const { scripts } = pkgOf(dir);
     assert.equal(scripts["dev:api"], "npm run dev -w apps/api");
     assert.match(scripts.typecheck, /tsc -p packages\/shared/);
-    assert.equal(scripts["lint:deps"], "depcruise apps packages --config .dependency-cruiser.cjs");
+    assert.equal(scripts["lint:deps"], "depcruise apps packages --config .dependency-cruiser.cjs --output-type err-long");
   });
 });
 
