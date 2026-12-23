@@ -22,7 +22,9 @@ snapshot() {
   tmp="$(mktemp -d)" || return 1
   index="$(git rev-parse --git-path index)"
   objects="$(cd "$(git rev-parse --git-path objects)" && pwd)"
-  [ -f "$index" ] && cp "$index" "$tmp/index"
+  # Git trusts file times unless the index is older than the file. A fresh copy looks new, and
+  # would hide an edit made in the same second as a commit, so give it an old date.
+  [ -f "$index" ] && cp "$index" "$tmp/index" && touch -t 197001020000 "$tmp/index"
   mkdir "$tmp/objects"
   (
     export GIT_INDEX_FILE="$tmp/index" GIT_OBJECT_DIRECTORY="$tmp/objects"

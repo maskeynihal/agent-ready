@@ -12,6 +12,10 @@ Yes, with the optional [software factory](/guide/software-factory). A person app
 
 `.agent-ready.json` lists every file, script and dev dependency it added. Commit before you install, and `git` can take it back.
 
+## How do I get a newer version?
+
+Run `npx github:maskeynihal/agent-ready update`. It replaces kit files you haven't changed, keeps the ones you have, and shows what to compare. See [`update`](/reference/cli#update).
+
 ## Do I need DynamoDB, React or Playwright?
 
 No. Skip what you don't use: `--skip dynamodb,e2e`. The ESLint and Vitest setup assumes a React front end; drop the React parts of `eslint.config.mjs` and the `web` project in `vitest.config.ts` if you don't have one.
@@ -22,7 +26,7 @@ Yes: npm, pnpm, yarn and bun workspaces. It finds your web and API folders, type
 
 ## Why install from GitHub instead of npm?
 
-`npx github:maskeynihal/agent-ready` runs the latest version straight from the repository, with nothing to publish. A package on npm may come later.
+`npx github:maskeynihal/agent-ready` runs the latest version straight from the repository, with nothing to publish. To stay on [a fixed version](/reference/cli#use-a-fixed-version), add its tag: `github:maskeynihal/agent-ready#v0.2.0`. A package on npm may come later.
 
 ## Which agents does it support?
 

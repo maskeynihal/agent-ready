@@ -26,3 +26,4 @@ On a new project, install everything and you're done. On an existing codebase, t
 - Agree the inventory together. It's the list everyone, people and agents, reuses from.
 - When an agent makes the same mistake twice, add a line to the right rule, or better, a lint rule or a test.
 - Keep `AGENTS.md` short. Detail belongs in the rules and skills, which load only when relevant.
+- Agree on one version of the kit, and have one person [update it](/reference/cli#update) in a pull request of its own.

@@ -9,6 +9,7 @@ npx github:maskeynihal/agent-ready <command> [folder] [options]
 | Command  | What it does                                            |
 | -------- | ------------------------------------------------------- |
 | `init`   | Plan and install the kit into `folder` (default: `.`).  |
+| `update` | Bring an installed kit up to this version, keeping your edits. |
 | `doctor` | Check that the agent setup in `folder` is wired up. Exits 1 if not. |
 | `list`   | List the parts you can choose.                          |
 | `help`   | Show the help.                                          |
@@ -35,6 +36,35 @@ npx github:maskeynihal/agent-ready <command> [folder] [options]
 
 Optional, only with `--with` or `--only`: `factory`, which needs `agents` and `guards`. A part you installed earlier counts.
 
+## `update`
+
+```bash
+npx github:maskeynihal/agent-ready update [folder] [--dry-run] [--no-install] [-y]
+```
+
+Brings the parts you installed up to the version you run. For each file, script and dev dependency, it checks who changed it since the last install:
+
+| You changed it | We changed it | What happens |
+| -------------- | ------------- | ------------ |
+| No             | Yes           | Replaced with ours |
+| Yes            | Yes           | Yours stays. For a file, ours goes to `.agent-ready-updates/<path>.new` and the command prints a diff to run. For a script or version, both are listed |
+| Yes or no      | No            | Nothing |
+| You deleted it | Yes or no     | It stays deleted |
+
+New files, scripts and dev dependencies are added. `.agent-ready-updates/` is ignored by git; copy over what you want, then delete it. Commit before you update, and review the diff after. If the guard's own files changed, the guard asks for a person's approval, as it does for any change to a check.
+
+An install made before 0.2.0 didn't record enough to tell your edits from ours. Its first `update` replaces nothing: files that differ are all listed for you to compare. Later updates work as above.
+
+### Use a fixed version
+
+`npx github:maskeynihal/agent-ready` runs the newest code on `main`. Add a tag to choose a version, for example so a whole team gets the same one:
+
+```bash
+npx github:maskeynihal/agent-ready#v0.2.0 update
+```
+
+The [changelog](https://github.com/maskeynihal/agent-ready/blob/main/CHANGELOG.md) lists what each version changes.
+
 ## `doctor`
 
 ```bash
@@ -52,17 +82,17 @@ Checks the wiring, the way a test catches a broken import. An agent setup that i
 - `factory/config.json` isn't valid, names a check or agent that doesn't exist, or would let a run change its own rules;
 - `evals/tasks.json` isn't valid, or a task lacks `id`, `base`, `prompt` or `check`.
 
-It warns about the placeholder project paragraph, an `AGENTS.md` over 150 lines, and an eval task list that's still empty. Run it after editing agent files; `improve-setup` does.
+It warns, without failing, about the placeholder project paragraph, an `AGENTS.md` over 150 lines, an eval task list that's still empty, and instructions that have gone stale: a file path named in an agent file that no longer exists, or a library in `docs/inventory.md` that isn't installed. Run it after editing agent files; `improve-setup` does.
 
 ## What it never does
 
-- Overwrite a file or script you already have, unless you pass `--force`.
-- Remove anything.
-- Change your existing dependencies' versions, except an older Vitest that the kit's test tooling can't work with. The plan lists that upgrade before anything is written.
+- Overwrite a file or script you wrote or edited, unless you pass `--force` to `init`. `update` replaces only what the kit added and you haven't touched.
+- Remove anything from your code.
+- Change the version of a dependency you chose, except an older Vitest that the kit's test tooling can't work with. The plan lists that upgrade before anything is written.
 
 ## `.agent-ready.json`
 
-After installing, this file records the version, the parts, your folders and package manager, and every file, script and dev dependency agent-ready added. Running `init` again adds to it. Commit it; it tells your team (and a future upgrade) what came from the kit.
+After installing, this file records the version, the parts, your folders and package manager, and every file, script and dev dependency agent-ready added, with hashes of the files. `update` uses it to tell your edits from ours, so commit it. Running `init` again adds to it.
 
 ## Running it again
 
@@ -71,6 +101,8 @@ After installing, this file records the version, the parts, your folders and pac
 ```bash
 npx github:maskeynihal/agent-ready init --only e2e
 ```
+
+To get a newer version of the parts you have, use [`update`](#update).
 
 ## Package managers
 

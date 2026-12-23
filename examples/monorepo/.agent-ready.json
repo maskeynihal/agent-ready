@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "parts": [
     "agents",
     "cursor",
@@ -126,5 +126,301 @@
     "typescript",
     "typescript-eslint",
     "vitest"
-  ]
+  ],
+  "installed": {
+    "files": {
+      ".agents/hooks/verify-state.sh": {
+        "source": "277433c77813506a",
+        "disk": "277433c77813506a"
+      },
+      ".agents/skills/eval-setup/SKILL.md": {
+        "source": "f484fa520dc079f9",
+        "disk": "f484fa520dc079f9"
+      },
+      ".agents/skills/factory-spec/SKILL.md": {
+        "source": "97a5bae661ad441e",
+        "disk": "97a5bae661ad441e"
+      },
+      ".agents/skills/feature-workflow/SKILL.md": {
+        "source": "db9af6f6da3ce208",
+        "disk": "db9af6f6da3ce208"
+      },
+      ".agents/skills/fix-bug/SKILL.md": {
+        "source": "317a7df318493696",
+        "disk": "317a7df318493696"
+      },
+      ".agents/skills/improve-setup/SKILL.md": {
+        "source": "606aee645b45c664",
+        "disk": "606aee645b45c664"
+      },
+      ".agents/skills/pr-proof/SKILL.md": {
+        "source": "e890ac26e3eec5dc",
+        "disk": "e890ac26e3eec5dc"
+      },
+      ".agents/skills/retro/SKILL.md": {
+        "source": "9b4c6c1f138dd1a9",
+        "disk": "9b4c6c1f138dd1a9"
+      },
+      ".claude/hooks/format.sh": {
+        "source": "b41fde6dfbf36600",
+        "disk": "b41fde6dfbf36600"
+      },
+      ".claude/hooks/verify-on-stop.sh": {
+        "source": "dd3f4574c79885c2",
+        "disk": "dd3f4574c79885c2"
+      },
+      ".claude/settings.json": {
+        "source": "4b19230027422eed",
+        "disk": "496696e3f4d36bed"
+      },
+      ".cursor/BUGBOT.md": {
+        "source": "d1703df08f8866ff",
+        "disk": "d1703df08f8866ff"
+      },
+      ".cursor/hooks.json": {
+        "source": "5effb35b383874a4",
+        "disk": "5effb35b383874a4"
+      },
+      ".cursor/hooks/format.sh": {
+        "source": "ca8792aa5e25f4ca",
+        "disk": "ca8792aa5e25f4ca"
+      },
+      ".cursor/hooks/verify-on-stop.sh": {
+        "source": "399a3e441030faaf",
+        "disk": "399a3e441030faaf"
+      },
+      ".cursor/rules/00-core.mdc": {
+        "source": "1279207169de130b",
+        "disk": "1279207169de130b"
+      },
+      ".cursor/rules/api.mdc": {
+        "source": "89e7142ec91d1bbb",
+        "disk": "89e7142ec91d1bbb"
+      },
+      ".cursor/rules/dynamodb.mdc": {
+        "source": "e8d686337a89011c",
+        "disk": "e8d686337a89011c"
+      },
+      ".cursor/rules/react.mdc": {
+        "source": "c77427c551cf7b93",
+        "disk": "c77427c551cf7b93"
+      },
+      ".cursor/rules/testing.mdc": {
+        "source": "bbbd934584915052",
+        "disk": "bbbd934584915052"
+      },
+      ".cursor/rules/typescript.mdc": {
+        "source": "fdaf6d64668ca12b",
+        "disk": "fdaf6d64668ca12b"
+      },
+      ".dependency-cruiser.cjs": {
+        "source": "8c2093d7b0ba325c",
+        "disk": "8c2093d7b0ba325c"
+      },
+      ".github/ISSUE_TEMPLATE/factory-task.yml": {
+        "source": "ae5e876fc2fee9f7",
+        "disk": "ae5e876fc2fee9f7"
+      },
+      ".github/pull_request_template.md": {
+        "source": "04f72b329d2442da",
+        "disk": "04f72b329d2442da"
+      },
+      ".github/workflows/ci.yml": {
+        "source": "f0145488944374e4",
+        "disk": "f0145488944374e4"
+      },
+      ".github/workflows/factory.yml": {
+        "source": "ed8e15dec8c88281",
+        "disk": "ed8e15dec8c88281"
+      },
+      ".github/workflows/guard.yml": {
+        "source": "4570f0a459426e9d",
+        "disk": "4570f0a459426e9d"
+      },
+      ".jscpd.json": {
+        "source": "cfcec53a38290495",
+        "disk": "899febd0e7077bcc"
+      },
+      ".prettierignore": {
+        "source": "f84c6d09ef231fbe",
+        "disk": "f84c6d09ef231fbe"
+      },
+      ".prettierrc.json": {
+        "source": "6b380994ae171521",
+        "disk": "6b380994ae171521"
+      },
+      "AGENTS.md": {
+        "source": "805dd9924038c639",
+        "disk": "805dd9924038c639"
+      },
+      "CLAUDE.md": {
+        "source": "a2c21573459670e4",
+        "disk": "a2c21573459670e4"
+      },
+      "apps/api/tsconfig.json": {
+        "source": "7300ddef46b09ff7",
+        "disk": "7300ddef46b09ff7"
+      },
+      "apps/web/tsconfig.json": {
+        "source": "76c7f9c84ea6c1d6",
+        "disk": "76c7f9c84ea6c1d6"
+      },
+      "docker-compose.yml": {
+        "source": "0841fa047f1947aa",
+        "disk": "0841fa047f1947aa"
+      },
+      "docs/agent-retros.md": {
+        "source": "b79e09bb0d9f6386",
+        "disk": "b79e09bb0d9f6386"
+      },
+      "docs/inventory.md": {
+        "source": "0c8d452c26d58e86",
+        "disk": "3c81e457a2d7ef20"
+      },
+      "docs/plans/.gitkeep": {
+        "source": "e3b0c44298fc1c14",
+        "disk": "e3b0c44298fc1c14"
+      },
+      "e2e/smoke.spec.ts": {
+        "source": "528ac614b415571b",
+        "disk": "528ac614b415571b"
+      },
+      "eslint.config.mjs": {
+        "source": "497a491ae1da78fe",
+        "disk": "497a491ae1da78fe"
+      },
+      "evals/README.md": {
+        "source": "2b26b853b90076fa",
+        "disk": "2b26b853b90076fa"
+      },
+      "evals/checks/.gitkeep": {
+        "source": "e3b0c44298fc1c14",
+        "disk": "e3b0c44298fc1c14"
+      },
+      "evals/tasks.json": {
+        "source": "43e112b357fc4ed2",
+        "disk": "43e112b357fc4ed2"
+      },
+      "factory/build.md": {
+        "source": "eec0c2a312c87c80",
+        "disk": "eec0c2a312c87c80"
+      },
+      "factory/config.json": {
+        "source": "0e812e2cde31b184",
+        "disk": "0e812e2cde31b184"
+      },
+      "factory/proxy.mjs": {
+        "source": "1bf7e6b7b3adf3d2",
+        "disk": "1bf7e6b7b3adf3d2"
+      },
+      "factory/review.md": {
+        "source": "3abcf63f10902f93",
+        "disk": "3abcf63f10902f93"
+      },
+      "factory/sandbox.sh": {
+        "source": "a674a6e2e5042aba",
+        "disk": "a674a6e2e5042aba"
+      },
+      "knip.json": {
+        "source": "625701b927765f0c",
+        "disk": "c52be80def613c1b"
+      },
+      "playwright.config.ts": {
+        "source": "524ca1cc7470fa93",
+        "disk": "524ca1cc7470fa93"
+      },
+      "scripts/affected.mjs": {
+        "source": "8ba76c9a4c634af9",
+        "disk": "8ba76c9a4c634af9"
+      },
+      "scripts/agent-eval.mjs": {
+        "source": "43070f7abebef1f7",
+        "disk": "43070f7abebef1f7"
+      },
+      "scripts/blast-radius.sh": {
+        "source": "5dcd849edb2b9868",
+        "disk": "5dcd849edb2b9868"
+      },
+      "scripts/factory.mjs": {
+        "source": "dc6a92ccb078e110",
+        "disk": "dc6a92ccb078e110"
+      },
+      "scripts/guard.mjs": {
+        "source": "65c89a1931762e98",
+        "disk": "65c89a1931762e98"
+      },
+      "test/dynamodb/global-setup.ts": {
+        "source": "c79a403249569e18",
+        "disk": "c79a403249569e18"
+      },
+      "test/dynamodb/helpers.ts": {
+        "source": "6b8c24a7a0e9d4e8",
+        "disk": "6b8c24a7a0e9d4e8"
+      },
+      "test/setup-web.ts": {
+        "source": "f6dacd0c48caa5c1",
+        "disk": "f6dacd0c48caa5c1"
+      },
+      "tsconfig.base.json": {
+        "source": "f4e9f3a3aa68caed",
+        "disk": "f4e9f3a3aa68caed"
+      },
+      "tsconfig.json": {
+        "source": "2a54e819f6cb03ab",
+        "disk": "319d205bf91e82ea"
+      },
+      "vitest.config.ts": {
+        "source": "8d514eeb549ab56c",
+        "disk": "05fdc870d9f9db3c"
+      }
+    },
+    "scripts": {
+      "agent-eval": "node scripts/agent-eval.mjs",
+      "blast-radius": "bash scripts/blast-radius.sh",
+      "dev:api": "npm run dev -w apps/api",
+      "dev:web": "npm run dev -w apps/web",
+      "dup": "jscpd",
+      "factory": "node scripts/factory.mjs",
+      "format": "prettier --write .",
+      "format:check": "prettier --check .",
+      "guard": "node scripts/guard.mjs",
+      "knip": "knip",
+      "lint": "eslint . --max-warnings=0",
+      "lint:deps": "depcruise apps packages --config .dependency-cruiser.cjs --output-type err-long",
+      "lint:fix": "eslint . --fix",
+      "test": "vitest run --project unit --project web",
+      "test:cov": "vitest run --coverage",
+      "test:e2e": "playwright test",
+      "test:int": "vitest run --project integration",
+      "test:watch": "vitest --project unit --project web",
+      "typecheck": "tsc -p apps/api && tsc -p apps/web && tsc -p packages/shared && tsc -p .",
+      "verify": "npm run verify:fast && npm run format:check && npm run lint:deps && npm run test:int && npm run knip && npm run dup && npm run test:e2e",
+      "verify:fast": "npm run typecheck && npm run lint && npm run test && npm run guard"
+    },
+    "devDependencies": {
+      "@aws-sdk/client-dynamodb": "^3.1194.0",
+      "@aws-sdk/lib-dynamodb": "^3.1194.0",
+      "@eslint/js": "^10.0.1",
+      "@playwright/test": "^1.66.1",
+      "@testing-library/jest-dom": "^8.0.0",
+      "@testing-library/react": "^16.3.3",
+      "@types/node": "^22",
+      "@vitejs/plugin-react": "^6.3.1",
+      "@vitest/coverage-v8": "^5.1.2",
+      "dependency-cruiser": "^18.9.1",
+      "eslint": "^10.17.0",
+      "eslint-config-prettier": "^10.2.0",
+      "eslint-plugin-react-hooks": "^7.1.1",
+      "eslint-plugin-sonarjs": "^4.2.3",
+      "globals": "^17.15.0",
+      "jscpd": "^5.4.4",
+      "jsdom": "^31.3.0",
+      "knip": "^6.56.2",
+      "prettier": "^3.10.3",
+      "testcontainers": "^12.2.3",
+      "typescript": "~6.0.3",
+      "typescript-eslint": "^8.76.0",
+      "vitest": "^5.1.2"
+    }
+  }
 }

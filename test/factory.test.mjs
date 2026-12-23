@@ -172,6 +172,17 @@ describe("factory: the gate", () => {
     assert.match(gate(files, { spec: SPEC.replace("- src/double*", "- src/**\n- tsconfig*") }).stdout, /needs a person's yes/);
     assert.equal(gate(files, { spec: SPEC.replace("- src/double*", "- src/**\n- tsconfig.json") }).status, 0);
   });
+  it("sees an edit that kept its size and time, which git alone can miss", () => {
+    const { dir, factory } = factoryRepo();
+    const file = path.join(dir, "src/a.ts");
+    const old = new Date("2026-01-01T00:00:00Z");
+    run("git", ["config", "core.trustctime", "false"], dir);
+    fs.utimesSync(file, old, old);
+    run("git", ["update-index", "--refresh"], dir);
+    write(dir, { ".factory/spec.md": SPEC, ...GOOD, "src/a.ts": "export const a = 2;\n" });
+    fs.utimesSync(file, old, old);
+    assert.match(factory("gate", "--spec", ".factory/spec.md").stdout, /src\/a\.ts: outside the task's Scope/);
+  });
   it("rejects links out of the repository", { skip: process.platform === "win32" }, () => {
     const res = gate(GOOD, { setup: (dir) => fs.symlinkSync("/etc/passwd", path.join(dir, "src/double.link.ts")) });
     assert.match(res.stdout, /links and submodules/);
