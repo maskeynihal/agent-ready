@@ -5,12 +5,14 @@ import readline from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { doctor } from "../lib/doctor.mjs";
 import { applyPlan, installAndFormat, makePlan, MODULES } from "../lib/install.mjs";
+import { applyUpdate, planUpdate, UPDATES_DIR } from "../lib/update.mjs";
 
 const HELP = `agent-ready: set up a repo so AI coding agents reuse your code, test their work
 and show proof in every PR.
 
 Usage
   npx github:maskeynihal/agent-ready init [folder] [options]
+  npx github:maskeynihal/agent-ready update [folder] [--dry-run] [--no-install] [-y]
   npx github:maskeynihal/agent-ready doctor [folder]
   npx github:maskeynihal/agent-ready list
 
@@ -26,6 +28,9 @@ Options
   --no-install      Don't run the package manager's install afterwards
   -y, --yes         Don't ask before writing
   -h, --help        Show this help
+
+update brings an installed kit up to this version. Files you haven't changed are
+replaced. Files you have changed stay, and ours goes next to them for you to compare.
 
 doctor checks that the setup is wired up: every script the agent files name exists,
 verify runs every check, hooks exist and are executable, CLAUDE.md imports AGENTS.md,
@@ -109,6 +114,47 @@ async function confirm(question) {
   return answer === "" || answer === "y" || answer === "yes";
 }
 
+function printUpdate(plan) {
+  console.log(`\nagent-ready ${plan.from} -> ${plan.version}   parts: ${plan.enabled.join(", ")}\n`);
+  const section = (title, items) => {
+    if (items.length) console.log([`${title} (${items.length})`, ...items.map((i) => `  ${i}`)].join("\n"));
+  };
+  const files = (action) => plan.files.filter((f) => f.action === action).map((f) => f.path);
+  const values = [...plan.scripts, ...plan.devDependencies];
+  const lines = (action, show) => values.filter((v) => v.action === action).map(show);
+  section("New", [...files("add"), ...lines("add", (v) => `${v.name}: ${v.value}`)]);
+  section("Replace (you haven't changed these)", [...files("replace"), ...lines("replace", (v) => `${v.name}: ${v.current} -> ${v.value}`)]);
+  section("Keep yours, and compare with ours", [...files("compare"), ...lines("compare", (v) => `${v.name}: yours "${v.current}", ours "${v.value}"`)]);
+  section("Leave out (you removed these)", [...files("removed"), ...lines("removed", (v) => v.name)]);
+  return ["add", "replace", "compare"].some((a) => files(a).length || values.some((v) => v.action === a));
+}
+
+async function update(target, values) {
+  const plan = planUpdate(target);
+  if (!printUpdate(plan)) {
+    console.log("Already up to date.");
+    if (!values["dry-run"]) applyUpdate(plan, { install: false });
+    return;
+  }
+  if (values["dry-run"]) {
+    console.log("\nDry run: nothing was written.");
+    return;
+  }
+  if (!values.yes && process.stdin.isTTY && !(await confirm("\nMake these changes? [Y/n] "))) {
+    console.log("Nothing was written.");
+    return;
+  }
+  const { changed, compare, installOk } = applyUpdate(plan, { install: !values["no-install"] });
+  console.log(`\nUpdated ${changed.length} file(s).`);
+  if (!installOk) console.log(`  - The install failed. Run ${plan.pm} install yourself.`);
+  if (compare.length) {
+    console.log(`\nYou changed ${compare.length} file(s) that we changed too. Yours are untouched. Compare each one:`);
+    for (const f of compare) console.log(`  git diff --no-index ${f} ${UPDATES_DIR}/${f}.new`);
+    console.log(`Copy over what you want, then delete ${UPDATES_DIR}/.`);
+  }
+  console.log("\nNext: review the diff, run doctor and verify:fast, then commit. If the guard changed, it asks for a person's approval.");
+}
+
 async function main() {
   const { values, positionals } = parse(process.argv.slice(2));
   const [command = "help", target] = positionals;
@@ -130,6 +176,7 @@ async function main() {
     for (const m of MODULES) console.log(`${m.name.padEnd(9)} ${m.summary}${m.optional ? " [optional]" : ""}`);
     return;
   }
+  if (command === "update") return update(target, values);
   if (command !== "init") {
     console.error(`Unknown command "${command}".\n\n${HELP}`);
     process.exitCode = 1;

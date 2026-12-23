@@ -1,6 +1,6 @@
 {
   "name": "agent-ready",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Make a TypeScript repo ready for AI coding agents: AGENTS.md, Cursor and Claude Code rules and hooks, strict checks, tests, and PRs that show proof and blast radius.",
   "license": "MIT",
   "type": "module",

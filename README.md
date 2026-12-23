@@ -69,6 +69,12 @@ npx github:maskeynihal/agent-ready list
 
 # check the agent setup is wired up (scripts, hooks, skills, verify)
 npx github:maskeynihal/agent-ready doctor
+
+# later: bring the kit up to date, keeping your edits
+npx github:maskeynihal/agent-ready update
+
+# use one fixed version of the kit
+npx github:maskeynihal/agent-ready#v0.2.0 init
 ```
 
 | Option           | What it does                                                         |
@@ -89,7 +95,7 @@ What it does to your repo:
 - **Files:** copies the parts you chose, with your folder names and package manager filled in. A file that already exists is left alone and listed, unless you pass `--force`.
 - **`package.json`:** adds the scripts and dev dependencies it needs. Scripts you already have keep your version (the plan shows both). If your API and web app are workspaces with a `dev` script, `dev:api` and `dev:web` point at them.
 - **`.gitignore`:** adds `coverage/`, `playwright-report/`, `test-results/` and `reports/` if missing.
-- **`.agent-ready.json`:** records the files, scripts and dev dependencies it added.
+- **`.agent-ready.json`:** records the files, scripts and dev dependencies it added, so `update` can tell your edits from ours. Commit it.
 - Then it runs your package manager's install and formats the new files with Prettier.
 
 It works on a single package or a workspace (npm, pnpm, yarn or bun workspaces). It needs
@@ -109,6 +115,8 @@ Node 20 or later and has no dependencies of its own.
    6. CI. Make `checks`, `test` and the guard required in branch protection first; add `e2e` once it's stable. Create the `guard-approved` label, and have `CODEOWNERS` cover `.github/` and `scripts/guard.mjs`.
 5. **Use the skills.** Ask the agent for a feature with `feature-workflow`, a bug with `fix-bug`, and finish every change with `pr-proof`, which fills the PR template with command output, tests and the blast-radius report, then `retro`, which records what went wrong in `docs/agent-retros.md` and proposes a fix. Every couple of weeks, run `improve-setup` to turn the retros into one reviewed change to the agent files.
 6. **Teach it once.** When an agent makes the same mistake twice, add a line to the right rule, or better, a lint rule or a test.
+
+**Updating:** `update` replaces kit files you haven't changed. Where you and the kit both changed a file, yours stays and ours goes to `.agent-ready-updates/` for you to compare. See the [CLI reference](https://maskeynihal.github.io/agent-ready/reference/cli#update) and the [changelog](CHANGELOG.md).
 
 Things you may want to adjust:
 

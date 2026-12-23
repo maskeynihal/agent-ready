@@ -385,6 +385,20 @@ describe("stop hooks and committed work", { skip: process.platform === "win32" }
     assert.match(claude(), /block/, "a failure is never remembered as a pass");
   });
 
+  it("see an edit that kept its size and time", () => {
+    const { dir, claude, runs } = setup();
+    const file = path.join(dir, "src/a.ts");
+    const old = new Date("2026-01-01T00:00:00Z");
+    run("git", ["config", "core.trustctime", "false"], dir);
+    write(dir, { "src/a.ts": "1\n" });
+    fs.utimesSync(file, old, old);
+    commit(dir, "one");
+    claude();
+    write(dir, { "src/a.ts": "2\n" });
+    fs.utimesSync(file, old, old);
+    claude();
+    assert.equal(runs(), 2);
+  });
   it("check commits made straight on main when there is no remote", () => {
     const { dir, claude } = setup();
     run("git", ["checkout", "-q", "main"], dir);

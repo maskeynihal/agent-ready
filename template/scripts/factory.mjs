@@ -187,7 +187,12 @@ function snapshot(dir) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "factory-"));
   const index = path.join(tmp, "index");
   const real = path.resolve(dir, git(["rev-parse", "--git-path", "index"], { cwd: dir }).trim());
-  if (fs.existsSync(real)) fs.copyFileSync(real, index);
+  if (fs.existsSync(real)) {
+    fs.copyFileSync(real, index);
+    // Git trusts file times unless the index is older than the file. A fresh copy looks new, and
+    // would hide an edit that kept its size and time. An old date makes git compare contents.
+    fs.utimesSync(index, 100_000, 100_000);
+  }
   const opts = { cwd: dir, env: { ...process.env, GIT_INDEX_FILE: index } };
   try {
     stage(opts);
