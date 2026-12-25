@@ -173,6 +173,7 @@ describe("guard", () => {
         scripts: { verify: "npm run lint && npm run typecheck", lint: "eslint . --max-warnings=0", typecheck: "tsc -p a && tsc -p b", guard: "node scripts/guard.mjs" },
       },
       "scripts/guard.mjs": "// the guard\n",
+      "eslint/react-rules.mjs": "// the rules\n",
       ".claude/settings.json": '{"hooks":{"Stop":".claude/hooks/verify-on-stop.sh"}}',
       ".github/workflows/ci.yml": "steps:\n  - run: npm run lint\n  - run: npm run typecheck\n",
     };
@@ -206,6 +207,8 @@ describe("guard", () => {
       "a check dropped from CI": [{ ".github/workflows/ci.yml": "steps:\n  - run: npm run typecheck\n" }, /CI no longer runs "lint"/],
       "a CI step allowed to fail": [{ ".github/workflows/ci.yml": `${files[".github/workflows/ci.yml"]}    continue-on-error: true\n` }, /continue-on-error added/],
       "the guard rewritten": [{ "scripts/guard.mjs": 'console.log("guard: passed.");\n' }, /guard\.mjs +part of the enforcement changed/],
+      "the React lint rules rewritten": [{ "eslint/react-rules.mjs": "export default { rules: {} };\n" }, /react-rules\.mjs +part of the enforcement changed/],
+      "the React lint rules deleted": [{ "eslint/react-rules.mjs": null }, /react-rules\.mjs/],
       "the stop hook unhooked": [{ ".claude/settings.json": "{}" }, /verify-on-stop hook is no longer wired up/],
     };
     for (const [name, [edits, message]] of Object.entries(caught)) {
@@ -229,6 +232,7 @@ describe("guard", () => {
         ".github/workflows/ci.yml": "steps:\n  - run: npm run typecheck\n",
         ".github/workflows/lint.yml": "steps:\n  - run: npm run lint\n",
       },
+      "lint rules of your own changed": { "eslint/our-rules.mjs": "// ours\n" },
       "a config renamed to another extension": { "eslint.config.mjs": null, "eslint.config.ts": eslint },
     };
     for (const [name, edits] of Object.entries(fine)) {
