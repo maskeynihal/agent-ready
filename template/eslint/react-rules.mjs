@@ -21,17 +21,24 @@ function findVariable(scope, name) {
   return undefined;
 }
 
+const WRAPPERS = new Set(["TSAsExpression", "TSSatisfiesExpression", "TSNonNullExpression"]);
+
 /** True when the expression made its own array: a literal, a copying call, or a variable set to one. */
-function isOwnArray(node, scope) {
+function isOwnArray(node, scope, seen = new Set()) {
+  if (WRAPPERS.has(node.type)) return isOwnArray(node.expression, scope, seen);
   if (node.type === "ArrayExpression") return true;
+  if (node.type === "AwaitExpression")
+    return node.argument.type === "CallExpression" && /^all/.test(methodName(node.argument) ?? "");
   if (node.type === "CallExpression") {
     const name = methodName(node);
-    return COPIES.has(name) || (IN_PLACE.has(name) && isOwnArray(node.callee.object, scope));
+    return COPIES.has(name) || (IN_PLACE.has(name) && isOwnArray(node.callee.object, scope, seen));
   }
   if (node.type !== "Identifier") return false;
-  const def = findVariable(scope, node.name)?.defs[0];
-  if (def?.type !== "Variable" || def.node.id.type !== "Identifier" || !def.node.init) return false;
-  return def.node.init.type !== "Identifier" && isOwnArray(def.node.init, scope);
+  const variable = findVariable(scope, node.name);
+  const def = variable?.defs[0];
+  if (seen.has(variable) || def?.type !== "Variable") return false;
+  if (def.node.id.type !== "Identifier" || !def.node.init) return false;
+  return isOwnArray(def.node.init, scope, seen.add(variable));
 }
 
 const noInPlaceSort = {
@@ -75,7 +82,9 @@ const noNumberCondition = {
     const empty = ts.TypeFlags.Null | ts.TypeFlags.Undefined;
     const numeric = ts.TypeFlags.NumberLike | ts.TypeFlags.BigIntLike;
     return {
-      "JSXExpressionContainer > LogicalExpression[operator='&&']"(node) {
+      ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > LogicalExpression[operator='&&']"(
+        node,
+      ) {
         // In a && b && <X />, every part but the last is a condition.
         let left = node.left;
         const conditions = [];
@@ -95,14 +104,14 @@ const noNumberCondition = {
   },
 };
 
-/** A path Vite can follow: a string, or a template with a relative start and a file extension. */
+/** A path Vite can follow: a string, or a template with an extension that starts in another folder. */
 function isTraceable(source) {
   if (source.type === "Literal") return true;
   if (source.type !== "TemplateLiteral") return false;
   if (source.expressions.length === 0) return true;
   const start = source.quasis[0].value.raw;
   const end = source.quasis.at(-1).value.raw;
-  return /^\.\.?\//.test(start) && /\.\w+$/.test(end);
+  return /^(?:\.\/.|\.\.\/)/.test(start) && /\.\w+$/.test(end);
 }
 
 const noUntraceableImport = {
@@ -127,14 +136,13 @@ const noUntraceableImport = {
 const isFunction = (node) => /Function/.test(node.type);
 const LOOP = /^(?:For|While|DoWhile)/;
 
-/** The for...of loop this await runs in, if that is its nearest loop. */
-function forOfAround(node) {
+/** Loops around a node inside its function, nearest first. */
+function loopsAround(node) {
+  const loops = [];
   let child = node;
-  for (let n = node.parent; n && !isFunction(n); child = n, n = n.parent) {
-    if (!LOOP.test(n.type)) continue;
-    return n.type === "ForOfStatement" && !n.await && child === n.body ? n : undefined;
-  }
-  return undefined;
+  for (let n = node.parent; n && !isFunction(n); child = n, n = n.parent)
+    if (LOOP.test(n.type) && child === n.body) loops.push(n);
+  return loops;
 }
 
 const noSequentialRequests = {
@@ -151,9 +159,9 @@ const noSequentialRequests = {
     // A loop that can stop early may depend on each answer. So it is reported only if it can't.
     const found = new Map();
     const stops = new Set();
-    const stop = (node) => {
-      const loop = forOfAround(node);
-      if (loop) stops.add(loop);
+    // A return, or a break to a label, can leave every loop around it.
+    const stopAll = (node) => {
+      for (const loop of loopsAround(node)) stops.add(loop);
     };
     return {
       // Only awaits that collect a result per item: const x = await f(item), or list.push(await f(item)).
@@ -163,11 +171,14 @@ const noSequentialRequests = {
         const collects =
           (parent.type === "VariableDeclarator" && parent.init === node) ||
           (parent.type === "CallExpression" && methodName(parent) === "push");
-        const loop = collects ? forOfAround(node) : undefined;
-        if (loop) found.set(node, loop);
+        const [loop] = collects ? loopsAround(node) : [];
+        if (loop?.type === "ForOfStatement" && !loop.await) found.set(node, loop);
       },
-      BreakStatement: stop,
-      ReturnStatement: stop,
+      BreakStatement(node) {
+        if (node.label) stopAll(node);
+        else stops.add(loopsAround(node)[0]);
+      },
+      ReturnStatement: stopAll,
       "Program:exit"() {
         for (const [node, loop] of found)
           if (!stops.has(loop)) context.report({ node, messageId: "sequential" });

@@ -68,11 +68,13 @@ const { deepStrictEqual } = require("node:assert");
 deepStrictEqual(rulesIn("Mistakes.tsx"), [
   "react-kit/no-in-place-sort",
   "react-kit/no-in-place-sort",
+  "react-kit/no-in-place-sort",
   "react-kit/no-number-condition",
   "react-kit/no-number-condition",
   "react-kit/no-number-condition",
   "react-kit/no-sequential-requests",
   "react-kit/no-sequential-requests",
+  "react-kit/no-untraceable-import",
   "react-kit/no-untraceable-import",
   "react-kit/no-untraceable-import",
 ]);

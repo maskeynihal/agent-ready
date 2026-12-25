@@ -5,6 +5,8 @@ const loaders = { home: async () => ({ default: (await import("./App")).App }) }
 export const Page = lazy(loaders.home);
 export const locale = (name: string) => import(`./locales/${name}.ts`) as Promise<unknown>;
 
+export const sibling = (name: string) => import(`../${name}.ts`) as Promise<unknown>;
+
 interface NamesProps {
   names: string[];
   note?: ReactNode;
@@ -62,4 +64,25 @@ export async function firstWithResults(tags: string[]) {
     if (found.length > 0) return found;
   }
   return [];
+}
+
+export async function firstMatch(tags: string[], title: string) {
+  for (const tag of tags) {
+    const found = await listBookmarks(tag);
+    for (const item of found) if (item.title === title) return item;
+  }
+  return undefined;
+}
+
+export async function newestFirst(tags: string[]) {
+  const pages = await Promise.all(tags.map((tag) => listBookmarks(tag)));
+  pages.reverse();
+  const names = [] as string[];
+  for (const page of pages) names.push(...page.map((b) => b.title));
+  names.sort();
+  return names;
+}
+
+export function Limit({ limit }: { limit?: number }) {
+  return <meter max={limit && limit * 2} />;
 }
