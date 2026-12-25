@@ -11,6 +11,7 @@ The kit comes in ten parts, plus one optional part. You get the ten unless you c
 | `docs/plans/`                           | Where the `feature-workflow` skill writes plans before coding.                                    |
 | `.agents/skills/feature-workflow/`      | Understand, plan (and wait for a yes), build test-first in thin slices, verify, prove.           |
 | `.agents/skills/fix-bug/`               | Reproduce with a failing test, explain the cause, fix it, check for the same bug elsewhere.      |
+| `.agents/skills/react-best-practices/`  | Fast React: no request waterfalls, less JavaScript, fewer re-renders. Adapted from [Vercel's skill](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices). |
 | `.agents/skills/pr-proof/`              | Collect proof and blast radius and fill the PR template.                                         |
 | `.agents/skills/retro/`                 | After each task, record what went wrong and propose a fix to the setup.                          |
 | `.agents/skills/improve-setup/`         | Turn retros into one reviewed, measured change to the setup.                                     |
@@ -44,7 +45,7 @@ Skills use the [Agent Skills](https://agentskills.io) format (`SKILL.md`).
 ## `quality`: TypeScript, ESLint, Prettier
 
 - `tsconfig.base.json` with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` and more; separate configs for the API (`nodenext`) and the web app (`bundler`).
-- `eslint.config.mjs`: ESLint 10 flat config with typescript-eslint `strictTypeChecked`, React Hooks, SonarJS duplicate and complexity checks, banned imports, and the AWS SDK allowed only in the data layer. In the web app, `fetch` is allowed only in `src/api/` and effects and timers only in named hooks in `src/hooks/`; the data layer can't `Scan` or hand-marshal; tests can't use test ids or fixed waits. Every message says what is wrong and how to fix it. [Why](/guide/checks-over-prose).
+- `eslint.config.mjs`: ESLint 10 flat config with typescript-eslint `strictTypeChecked`, React Hooks, SonarJS duplicate and complexity checks, banned imports, and the AWS SDK allowed only in the data layer. In the web app, `fetch` is allowed only in `src/api/` and effects and timers only in named hooks in `src/hooks/`, and `eslint/react-rules.mjs` catches four React mistakes: one-at-a-time requests in a loop, `{count && ...}` printing `0`, in-place `sort()` and imports the bundler can't follow; the data layer can't `Scan` or hand-marshal; tests can't use test ids or fixed waits. Every message says what is wrong and how to fix it. [Why](/guide/checks-over-prose).
 - Prettier.
 
 Scripts: `typecheck`, `lint`, `lint:fix`, `format`, `format:check`.

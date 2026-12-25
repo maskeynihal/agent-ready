@@ -6,6 +6,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import sonarjs from "eslint-plugin-sonarjs";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
+import reactRules from "./eslint/react-rules.mjs";
 
 // Every message here is written for the agent that hits it: what is wrong, why, and the fix.
 // An agent reads a lint error at the moment it makes the mistake, so the message is the
@@ -150,6 +151,18 @@ export default defineConfig([
       "no-restricted-imports": ["error", { paths: effectPaths }],
       "no-restricted-globals": ["error", ...timerGlobals, fetchGlobal],
       "no-restricted-properties": ["error", ...timerProps, ...effectProps],
+    },
+  },
+  // Front end, performance and rendering bugs: eslint/react-rules.mjs has the rules and messages.
+  {
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}"],
+    plugins: { "react-kit": reactRules },
+    rules: {
+      "react-kit/no-in-place-sort": "error",
+      "react-kit/no-number-condition": "error",
+      "react-kit/no-sequential-requests": "error",
+      "react-kit/no-untraceable-import": "error",
     },
   },
   // Named hooks may use effects and timers; data still comes through the API client.

@@ -24,6 +24,7 @@
     ".agents/skills/fix-bug/SKILL.md",
     ".agents/skills/improve-setup/SKILL.md",
     ".agents/skills/pr-proof/SKILL.md",
+    ".agents/skills/react-best-practices/SKILL.md",
     ".agents/skills/retro/SKILL.md",
     ".claude/hooks/format.sh",
     ".claude/hooks/verify-on-stop.sh",
@@ -57,6 +58,7 @@
     "docs/plans/.gitkeep",
     "e2e/smoke.spec.ts",
     "eslint.config.mjs",
+    "eslint/react-rules.mjs",
     "evals/README.md",
     "evals/checks/.gitkeep",
     "evals/tasks.json",
@@ -157,6 +159,10 @@
         "source": "e890ac26e3eec5dc",
         "disk": "e890ac26e3eec5dc"
       },
+      ".agents/skills/react-best-practices/SKILL.md": {
+        "source": "883a0cf7b36fedae",
+        "disk": "c96d98f1514f833e"
+      },
       ".agents/skills/retro/SKILL.md": {
         "source": "9b4c6c1f138dd1a9",
         "disk": "9b4c6c1f138dd1a9"
@@ -174,8 +180,8 @@
         "disk": "496696e3f4d36bed"
       },
       ".cursor/BUGBOT.md": {
-        "source": "d1703df08f8866ff",
-        "disk": "d1703df08f8866ff"
+        "source": "1f5a8a6358dd5846",
+        "disk": "1f5a8a6358dd5846"
       },
       ".cursor/hooks.json": {
         "source": "5effb35b383874a4",
@@ -202,8 +208,8 @@
         "disk": "e8d686337a89011c"
       },
       ".cursor/rules/react.mdc": {
-        "source": "c77427c551cf7b93",
-        "disk": "c77427c551cf7b93"
+        "source": "8ac2fdef19d3f3b5",
+        "disk": "8ac2fdef19d3f3b5"
       },
       ".cursor/rules/testing.mdc": {
         "source": "bbbd934584915052",
@@ -250,12 +256,12 @@
         "disk": "6b380994ae171521"
       },
       "AGENTS.md": {
-        "source": "805dd9924038c639",
+        "source": "2114aa5bc9d7f325",
         "disk": "805dd9924038c639"
       },
       "CLAUDE.md": {
-        "source": "a2c21573459670e4",
-        "disk": "a2c21573459670e4"
+        "source": "5209cea387083daa",
+        "disk": "5209cea387083daa"
       },
       "apps/api/tsconfig.json": {
         "source": "7300ddef46b09ff7",
@@ -286,8 +292,12 @@
         "disk": "528ac614b415571b"
       },
       "eslint.config.mjs": {
-        "source": "497a491ae1da78fe",
-        "disk": "497a491ae1da78fe"
+        "source": "318a0430bb2e0d25",
+        "disk": "318a0430bb2e0d25"
+      },
+      "eslint/react-rules.mjs": {
+        "source": "bfbf2dc389eae96b",
+        "disk": "bfbf2dc389eae96b"
       },
       "evals/README.md": {
         "source": "2b26b853b90076fa",

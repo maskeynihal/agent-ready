@@ -5,6 +5,7 @@ alwaysApply: false
 ---
 - Function components and hooks only. Follow the Rules of Hooks; the linter enforces them.
 - The linter keeps `fetch` in `apps/web/src/api/` and effects and timers in named hooks in `apps/web/src/hooks/`. When it stops you, do what its message says; don't move the code into a hook just to get past it.
+- Before writing or reviewing a component, hook or data loading, read `.agents/skills/react-best-practices/SKILL.md`. Two things the linter can't see: start independent requests together (`Promise.all`), and `lazy`-load heavy components.
 - Use components from the shared UI library before building new ones.
 - Every new screen or flow gets a Testing Library test (query by role or label, not test id) and, if it is a user journey, a Playwright test in `e2e/`.
 - No business rules in components: put them in a plain function with a unit test.

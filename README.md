@@ -28,7 +28,7 @@ The kit is split into parts. You get all of them, apart from the optional one, u
 
 | Part       | Adds                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agents`   | `AGENTS.md` (the short brief every agent reads), `docs/inventory.md` (approved libraries and existing helpers), Agent Skills: `feature-workflow`, `fix-bug`, `pr-proof`, `retro`, `improve-setup`, `eval-setup` |
+| `agents`   | `AGENTS.md` (the short brief every agent reads), `docs/inventory.md` (approved libraries and existing helpers), Agent Skills: `feature-workflow`, `fix-bug`, `react-best-practices`, `pr-proof`, `retro`, `improve-setup`, `eval-setup` |
 | `cursor`   | `.cursor/rules/*.mdc` (one always-on core rule, the rest attach by file glob), hooks that format each edit and run the fast checks when the agent stops, `BUGBOT.md` review rules |
 | `claude`   | `CLAUDE.md` (imports `AGENTS.md`), Claude Code hooks in `.claude/settings.json` that do the same as the Cursor ones                                           |
 | `quality`  | Strict `tsconfig` split for Node and the browser, ESLint 10 with typescript-eslint `strictTypeChecked`, React Hooks and SonarJS duplicate checks, Prettier       |

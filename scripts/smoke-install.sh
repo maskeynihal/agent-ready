@@ -53,6 +53,35 @@ node "$ROOT/bin/cli.mjs" init "$REPO" --yes --with factory
 node "$ROOT/bin/cli.mjs" doctor "$REPO"
 
 cd "$REPO"
+
+# The React lint rules catch what they claim to, and nothing in correct code.
+echo
+echo "=== React lint rules"
+cp "$ROOT/test/fixtures/react-mistakes.tsx.txt" apps/web/src/Mistakes.tsx
+cp "$ROOT/test/fixtures/react-correct.tsx.txt" apps/web/src/Correct.tsx
+npx --no-install eslint --format json apps/web/src/Mistakes.tsx apps/web/src/Correct.tsx > "$WORK/lint.json" || true
+rm apps/web/src/Mistakes.tsx apps/web/src/Correct.tsx
+node - "$WORK/lint.json" <<'EOF'
+const results = JSON.parse(require("node:fs").readFileSync(process.argv[2], "utf8"));
+const rulesIn = (name) => results.find((r) => r.filePath.endsWith(name)).messages.map((m) => m.ruleId).sort();
+const { deepStrictEqual } = require("node:assert");
+deepStrictEqual(rulesIn("Mistakes.tsx"), [
+  "react-kit/no-in-place-sort",
+  "react-kit/no-in-place-sort",
+  "react-kit/no-in-place-sort",
+  "react-kit/no-number-condition",
+  "react-kit/no-number-condition",
+  "react-kit/no-number-condition",
+  "react-kit/no-sequential-requests",
+  "react-kit/no-sequential-requests",
+  "react-kit/no-untraceable-import",
+  "react-kit/no-untraceable-import",
+  "react-kit/no-untraceable-import",
+]);
+deepStrictEqual(rulesIn("Correct.tsx"), []);
+console.log("Each mistake is caught, and correct code that looks similar is left alone.");
+EOF
+
 for step in "${STEPS[@]}"; do
   echo
   echo "=== npm run $step"

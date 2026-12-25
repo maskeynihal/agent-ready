@@ -45,6 +45,7 @@ Keep this file short. Detail lives in `.agents/skills/`, `.cursor/rules/` and `d
 - Stay in scope. Change only what the request needs. No drive-by refactors, threshold bumps or behaviour changes to existing code; note them as follow-ups instead. If you must change something outside the request, list it in the PR under "Changes outside the request". Scope never excuses breaking a rule in code you change: if your change makes an existing gap matter (for example adding a filter to a query that doesn't paginate), fix the gap.
 - Follow the rules, not the code next to you. If existing code breaks a rule (for example a non-null assertion), don't copy it; say so in your retro.
 - Bugs: reproduce with a failing test first (`fix-bug` skill).
+- React code in `__WEB_DIR__`: read the `react-best-practices` skill first.
 - Tests sit next to code: `foo.ts` -> `foo.test.ts`. Integration tests are `*.int.test.ts`; browser flows go in `e2e/`.
 - Never weaken a test, lint rule or tsconfig flag to get green. Never add `eslint-disable`, `@ts-ignore` or `as any` without a comment saying why.
 # @if script-guard

@@ -146,6 +146,18 @@ describe("guard", () => {
     assert.doesNotMatch(res.stdout, /src\/a\.ts:[45] /);
   });
 
+  it("catches a plugin rule taken out of the ESLint config", () => {
+    const rules = '    "react-kit/no-in-place-sort": "error",\n    "react-kit/no-number-condition": "error",\n';
+    const config = `export default [{\n  rules: {\n${rules}  },\n}];\n`;
+    const dir = repo({ ...base, "eslint.config.mjs": config });
+    run("git", ["checkout", "-qb", "feat"], dir);
+    write(dir, { "eslint.config.mjs": config.replace('    "react-kit/no-in-place-sort": "error",\n', "") });
+    const res = guard(dir);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /lint rule "react-kit\/no-in-place-sort" removed/);
+    assert.doesNotMatch(res.stdout, /no-number-condition/);
+  });
+
   describe("whole-file checks", () => {
     const eslint =
       'import js from "@eslint/js";\nexport default [\n  globalIgnores(["**/dist/**"]),\n  tseslint.configs.strictTypeChecked,\n' +
