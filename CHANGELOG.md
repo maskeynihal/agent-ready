@@ -6,7 +6,7 @@
 
 - Claude Code now loads the kit's skills and path rules by itself, from short entries in `.claude/skills/` and `.claude/rules/` that point to the shared files. Before, it had to follow a note in `CLAUDE.md`. With `--skip cursor`, `.claude/rules/` holds the full rules, which such installs didn't get before. Skills and Cursor rules your team wrote get entries too. `doctor` warns when an entry is missing or out of date, and `update` fixes it.
 - `react-best-practices` skill, adapted from [Vercel's](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices) for a Vite app.
-- Lint errors in the web app for collecting results one request at a time in a loop, `{count && <Badge />}` (it prints `0`), sorting or reversing an array in place that the code didn't make, and `import()` of a path the bundler can't follow. The rules are in `eslint/react-rules.mjs`. If you keep the kit's ESLint config, `update` brings these in and may find problems in existing code.
+- Lint errors in the web app for collecting results one request at a time in a loop, `{count && <Badge />}` (it prints `0`), sorting or reversing an array in place that the code didn't make, and `import()` of a path the bundler can't follow. The rules are in `eslint/react-rules.mjs`, and the guard asks for a person's approval when a branch changes that file. If you keep the kit's ESLint config, `update` brings these in and may find problems in existing code.
 
 ## 0.2.0
 

@@ -421,8 +421,8 @@
         "disk": "dc6a92ccb078e110"
       },
       "scripts/guard.mjs": {
-        "source": "65c89a1931762e98",
-        "disk": "65c89a1931762e98"
+        "source": "31d659421e906868",
+        "disk": "31d659421e906868"
       },
       "test/dynamodb/global-setup.ts": {
         "source": "c79a403249569e18",
