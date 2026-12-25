@@ -3,6 +3,7 @@ import { listBookmarks } from "./api/client";
 
 const pages = { home: "./App" };
 export const Page = lazy(() => import(pages.home) as Promise<{ default: () => null }>);
+export const load = (dir: string, page: string) => import(`${dir}/${page}`) as Promise<unknown>;
 
 export function Names({ names }: { names: string[] }) {
   const sorted = names.sort((a, b) => a.localeCompare(b));
@@ -17,12 +18,21 @@ export function Reorder({ names }: { names: string[] }) {
   return <button onClick={flip}>{order.join()}</button>;
 }
 
-export function Count({ count }: { count: number }) {
-  return <p>{count && <b>{count}</b>}</p>;
+export function Count({ count, open }: { count: number | undefined; open: boolean }) {
+  return (
+    <p>
+      {count && <b>{count}</b>}
+      {open && count && <i>{count}</i>}
+    </p>
+  );
 }
 
 export async function loadAll(tags: string[]) {
   const all = [];
   for (const tag of tags) all.push(await listBookmarks(tag));
+  for (const tag of tags) {
+    const found = await listBookmarks(tag);
+    all.push(found);
+  }
   return all;
 }

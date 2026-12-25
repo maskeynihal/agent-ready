@@ -6,6 +6,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import sonarjs from "eslint-plugin-sonarjs";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
+import reactRules from "./eslint/react-rules.mjs";
 
 // Every message here is written for the agent that hits it: what is wrong, why, and the fix.
 // An agent reads a lint error at the moment it makes the mistake, so the message is the
@@ -47,23 +48,6 @@ const timerProps = timers.map((property) => ({
   message: TIMER_MESSAGE,
 }));
 const fetchGlobal = { name: "fetch", message: FETCH_MESSAGE };
-// Mistakes in React code that no other rule here names (react-best-practices skill).
-const MUTATE_MESSAGE =
-  "sort() and reverse() change the array in place, so they silently edit props or state and React misses the update. " +
-  "Fix: use toSorted() or toReversed(), which return a new array.";
-const IMPORT_MESSAGE =
-  "The bundler can't tell which file this import() loads, so it breaks in the build or bundles too much. " +
-  'Fix: write the path as a string, or pick from a map of loaders: { home: () => import("./Home") }.';
-const reactSyntax = [
-  {
-    selector: "CallExpression[callee.property.name=/^(sort|reverse)$/]",
-    message: MUTATE_MESSAGE,
-  },
-  {
-    selector: "ImportExpression:not([source.type=/^(Literal|TemplateLiteral)$/])",
-    message: IMPORT_MESSAGE,
-  },
-];
 const effectPaths = [
   { name: "react", importNames: effectImports, message: EFFECT_MESSAGE },
   ...restrictedPaths,
@@ -169,35 +153,16 @@ export default defineConfig([
       "no-restricted-properties": ["error", ...timerProps, ...effectProps],
     },
   },
-  // Front end, performance and rendering bugs: see .agents/skills/react-best-practices.
+  // Front end, performance and rendering bugs: eslint/react-rules.mjs has the rules and messages.
   {
     files: ["apps/web/src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}"],
+    plugins: { "react-kit": reactRules },
     rules: {
-      // Requests one after another. Fix: Promise.all(items.map(...)).
-      "no-await-in-loop": "error",
-      "no-restricted-syntax": ["error", ...reactSyntax],
-    },
-  },
-  // {count && <Badge />} prints "0". Fix: compare, as in count > 0. Only types that can be a
-  // number are checked; ReactNode is one, so write node != null.
-  {
-    files: ["apps/web/src/**/*.tsx"],
-    ignores: ["**/*.test.{ts,tsx}"],
-    rules: {
-      "@typescript-eslint/strict-boolean-expressions": [
-        "error",
-        {
-          allowNumber: false,
-          allowNullableNumber: false,
-          allowString: true,
-          allowNullableString: true,
-          allowNullableBoolean: true,
-          allowNullableObject: true,
-          allowNullableEnum: true,
-          allowAny: true,
-        },
-      ],
+      "react-kit/no-in-place-sort": "error",
+      "react-kit/no-number-condition": "error",
+      "react-kit/no-sequential-requests": "error",
+      "react-kit/no-untraceable-import": "error",
     },
   },
   // Named hooks may use effects and timers; data still comes through the API client.

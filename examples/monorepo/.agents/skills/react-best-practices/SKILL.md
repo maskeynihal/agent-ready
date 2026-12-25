@@ -13,18 +13,18 @@ Work from the top. The first two groups are worth far more than the rest, so don
 
 agent-ready's `eslint.config.mjs` makes these errors, so fix what the linter reports and spend your attention on the sections below. If your ESLint config lacks a rule in this table, look for that mistake yourself.
 
-| Mistake                                                                                       | Rule                                             |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Awaiting one item at a time in a loop                                                         | `no-await-in-loop`                               |
-| `{count && <Badge />}` printing a `0`: write `count > 0`, or `node != null` for a `ReactNode` | `@typescript-eslint/strict-boolean-expressions`  |
-| `.sort()` or `.reverse()` changing props or state in place                                    | `no-restricted-syntax`                           |
-| `import(someVariable)`, which the bundler can't follow                                        | `no-restricted-syntax`                           |
-| Components defined inside components, state set in an effect                                  | `react-hooks/*`                                  |
-| Effects, timers or `fetch` in components                                                      | `no-restricted-imports`, `no-restricted-globals` |
+| Mistake                                                                       | Rule                                             |
+| ----------------------------------------------------------------------------- | ------------------------------------------------ |
+| Collecting results one request at a time in a `for...of` loop                 | `react-kit/no-sequential-requests`               |
+| `{count && <Badge />}` printing a `0`                                         | `react-kit/no-number-condition`                  |
+| `.sort()` or `.reverse()` on an array you didn't make, such as props or state | `react-kit/no-in-place-sort`                     |
+| `import()` of a path the bundler can't follow                                 | `react-kit/no-untraceable-import`                |
+| Components defined inside components, state set in an effect                  | `react-hooks/*`                                  |
+| Effects, timers or `fetch` in components                                      | `no-restricted-imports`, `no-restricted-globals` |
 
 ## 1. No request waterfalls (biggest win)
 
-- Start independent requests together [async-parallel]. The linter only sees loops, so check every pair of `await`s: does the second use the first one's result?
+- Start independent requests together [async-parallel]. The linter only sees some loops, so check every pair of `await`s: does the second use the first one's result?
 
   ```ts
   // Slow: two round trips

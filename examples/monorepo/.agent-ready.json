@@ -58,6 +58,7 @@
     "docs/plans/.gitkeep",
     "e2e/smoke.spec.ts",
     "eslint.config.mjs",
+    "eslint/react-rules.mjs",
     "evals/README.md",
     "evals/checks/.gitkeep",
     "evals/tasks.json",
@@ -159,8 +160,8 @@
         "disk": "e890ac26e3eec5dc"
       },
       ".agents/skills/react-best-practices/SKILL.md": {
-        "source": "0988d96757be5aa9",
-        "disk": "f94bdfc479aeef0d"
+        "source": "883a0cf7b36fedae",
+        "disk": "c96d98f1514f833e"
       },
       ".agents/skills/retro/SKILL.md": {
         "source": "9b4c6c1f138dd1a9",
@@ -291,8 +292,12 @@
         "disk": "528ac614b415571b"
       },
       "eslint.config.mjs": {
-        "source": "039ac970c846ce0d",
-        "disk": "039ac970c846ce0d"
+        "source": "318a0430bb2e0d25",
+        "disk": "318a0430bb2e0d25"
+      },
+      "eslint/react-rules.mjs": {
+        "source": "307d8cab5da24acd",
+        "disk": "307d8cab5da24acd"
       },
       "evals/README.md": {
         "source": "2b26b853b90076fa",
