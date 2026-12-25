@@ -243,9 +243,29 @@ describe("Claude Code entries", () => {
     assert.match(read(dir, ".claude/rules/pay.md"), /paths:\n {2}- "apps\/api\/pay\/\*\*"\n {2}- "src\/\*\.\{ts,tsx\}"\n---/);
     assert.match(read(dir, ".claude/rules/list.md"), /- "a\/\*\*"\n {2}- "b\/\*\*"/);
     assert.match(read(dir, ".claude/skills/ship/SKILL.md"), /description: "Ship it: use when releasing\."/);
+    own(dir, ".cursor/rules/quoted.mdc", '---\nglobs: "src/**", "test/**"\n---\nx\n');
+    applyPlan(makePlan({ target: dir }));
+    assert.match(read(dir, ".claude/rules/quoted.md"), /- "src\/\*\*"\n {2}- "test\/\*\*"\n---/);
     own(dir, ".cursor/rules/late.mdc", "---\nglobs: c/**\n---\nx\n");
     assert.ok(doctor(dir).warnings.some((w) => /won't load \.cursor\/rules\/late\.mdc/.test(w)));
   });
+
+  for (const [link, target] of [[".claude/skills", "../.agents/skills"], [".agents/skills", "../.claude/skills"], [".claude/skills/mine", "../../.agents/skills/mine"]]) {
+    it(`leaves skills alone when ${link} is a link`, () => {
+      const dir = basicRepo();
+      own(dir, ".agents/keep", "");
+      const mine = "---\nname: mine\ndescription: Mine.\n---\nMy steps.\n";
+      if (link !== ".claude/skills") own(dir, link.startsWith(".agents") ? ".claude/skills/mine/SKILL.md" : ".agents/skills/mine/SKILL.md", mine);
+      fs.mkdirSync(path.dirname(path.join(dir, link)), { recursive: true });
+      fs.symlinkSync(target, path.join(dir, link));
+      applyPlan(makePlan({ target: dir, force: true }));
+      assert.match(read(dir, ".agents/skills/fix-bug/SKILL.md"), /Reproduce: write the smallest test/);
+      if (link !== ".claude/skills") assert.equal(read(dir, ".agents/skills/mine/SKILL.md"), mine);
+      assert.ok(!doctor(dir).warnings.some((w) => /won't load|different/.test(w)));
+      own(dir, ".agents/skills/retro/SKILL.md", "---\nname: retro\ndescription: x\n---\nRead `.agents/skills/retro/SKILL.md` and follow it.\n");
+      assert.ok(doctor(dir).errors.some((e) => /retro\/SKILL\.md points at itself/.test(e)));
+    });
+  }
 
   it("only names files the repo has, whichever parts it chose", () => {
     const dir = scratch({ "package.json": { name: "d", dependencies: { "@aws-sdk/client-dynamodb": "3" } }, "apps/web/x": "", "apps/api/x": "" });
