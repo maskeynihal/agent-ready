@@ -53,6 +53,30 @@ node "$ROOT/bin/cli.mjs" init "$REPO" --yes --with factory
 node "$ROOT/bin/cli.mjs" doctor "$REPO"
 
 cd "$REPO"
+
+# The React lint rules catch what they claim to, and nothing in the fixed version.
+echo
+echo "=== React lint rules"
+cp "$ROOT/test/fixtures/react-mistakes.tsx.txt" apps/web/src/Mistakes.tsx
+cp "$ROOT/test/fixtures/react-fixed.tsx.txt" apps/web/src/Fixed.tsx
+npx --no-install eslint --format json apps/web/src/Mistakes.tsx apps/web/src/Fixed.tsx > "$WORK/lint.json" || true
+rm apps/web/src/Mistakes.tsx apps/web/src/Fixed.tsx
+node - "$WORK/lint.json" <<'EOF'
+const results = JSON.parse(require("node:fs").readFileSync(process.argv[2], "utf8"));
+const rulesIn = (name) => results.find((r) => r.filePath.endsWith(name)).messages.map((m) => m.ruleId).sort();
+const { deepStrictEqual } = require("node:assert");
+deepStrictEqual(rulesIn("Mistakes.tsx"), [
+  "@typescript-eslint/strict-boolean-expressions",
+  "@typescript-eslint/strict-boolean-expressions",
+  "no-await-in-loop",
+  "no-restricted-syntax",
+  "no-restricted-syntax",
+  "no-restricted-syntax",
+]);
+deepStrictEqual(rulesIn("Fixed.tsx"), []);
+console.log("Each mistake is caught once, and the fixed version is clean.");
+EOF
+
 for step in "${STEPS[@]}"; do
   echo
   echo "=== npm run $step"

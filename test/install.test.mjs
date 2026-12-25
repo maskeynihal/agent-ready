@@ -214,6 +214,8 @@ describe("other layouts", () => {
     assert.equal(plan.apiDir, "server");
     applyPlan(plan);
     assert.match(read(dir, ".cursor/rules/react.mdc"), /globs: "frontend\/\*\*\/\*\.\{ts,tsx\}"/);
+    assert.match(read(dir, ".agents/skills/react-best-practices/SKILL.md"), /`frontend\/src\/hooks\/`/);
+    assert.match(read(dir, "eslint.config.mjs"), /files: \["frontend\/src\/\*\*\/\*\.\{ts,tsx\}"\]/);
     assert.match(read(dir, "server/tsconfig.json"), /"\.\.\/tsconfig\.base\.json"/);
     assert.equal(pkgOf(dir).scripts["lint:deps"], "depcruise frontend server --config .dependency-cruiser.cjs --output-type err-long");
   });

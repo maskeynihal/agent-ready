@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `react-best-practices` skill, adapted from [Vercel's](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices) for a Vite app.
+- Lint errors in the web app for awaiting in a loop, numbers used as conditions (`{count && <Badge />}` prints `0`), in-place `sort()` and `reverse()`, and `import()` of a path the bundler can't follow. If you keep the kit's ESLint config, `update` brings these in and may find problems in existing code.
+
 ## 0.2.0
 
 The first tagged version.

@@ -1,0 +1,32 @@
+import { lazy, useState, type ReactNode } from "react";
+import { listBookmarks } from "./api/client";
+
+const loaders = { home: async () => ({ default: (await import("./App")).App }) };
+export const Page = lazy(loaders.home);
+
+export function Names({ names, note }: { names: string[]; note?: ReactNode }) {
+  const sorted = names.toSorted((a, b) => a.localeCompare(b));
+  return (
+    <p>
+      {names.length > 0 && <b>{sorted.join()}</b>}
+      {note != null && <i>{note}</i>}
+    </p>
+  );
+}
+
+export function Reorder({ names, label }: { names: string[]; label?: string }) {
+  const [order, setOrder] = useState(names);
+  function flip() {
+    setOrder((current) => current.toReversed());
+  }
+  return (
+    <button onClick={flip}>
+      {label && <b>{label}</b>}
+      {order.join()}
+    </button>
+  );
+}
+
+export async function loadAll(tags: string[]) {
+  return Promise.all(tags.map((tag) => listBookmarks(tag)));
+}
