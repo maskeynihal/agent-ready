@@ -56,6 +56,33 @@ describe("update", () => {
   it("has nothing to do straight after init", () => {
     assert.deepEqual(pending(installedBefore()), []);
   });
+  it("makes Claude Code's entries from your skills and rules, not the kit's", () => {
+    const dir = installedBefore();
+    const record = json(dir, RECORD);
+    for (const rel of Object.keys(record.installed.files).filter((f) => /^\.claude\/(skills|rules)\//.test(f))) {
+      fs.rmSync(path.join(dir, rel));
+      delete record.installed.files[rel];
+      record.files = record.files.filter((f) => f !== rel);
+    }
+    write(dir, RECORD, record);
+    const react = ".cursor/rules/react.mdc";
+    write(dir, react, read(dir, react).replace("apps/web/**", "ui/**"));
+    const bug = ".agents/skills/fix-bug/SKILL.md";
+    write(dir, bug, read(dir, bug).replace(/^description: .*$/m, "description: Ours."));
+    fs.rmSync(path.join(dir, ".agents/skills/retro"), { recursive: true });
+    fs.rmSync(path.join(dir, ".cursor/rules/api.mdc"));
+    update(dir);
+    assert.match(read(dir, ".claude/rules/react.md"), /- "ui\/\*\*/);
+    assert.match(read(dir, ".claude/skills/fix-bug/SKILL.md"), /description: Ours\./);
+    assert.equal(has(dir, ".claude/skills/retro/SKILL.md"), false);
+    assert.equal(has(dir, ".claude/rules/api.md"), false);
+    assert.deepEqual(pending(dir), []);
+
+    write(dir, react, read(dir, react).replace("ui/**", "web/**"));
+    assert.ok(doctor(dir).warnings.some((w) => /react\.md has different paths/.test(w)));
+    update(dir);
+    assert.match(read(dir, ".claude/rules/react.md"), /- "web\/\*\*/);
+  });
   it("replaces what you left alone, and keeps it runnable", () => {
     const dir = installedBefore({ "scripts/guard.mjs": "// old guard\n", ".claude/hooks/verify-on-stop.sh": "# old\n" });
     fs.chmodSync(path.join(dir, ".claude/hooks/verify-on-stop.sh"), 0o644);

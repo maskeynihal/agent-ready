@@ -28,7 +28,20 @@
     ".agents/skills/retro/SKILL.md",
     ".claude/hooks/format.sh",
     ".claude/hooks/verify-on-stop.sh",
+    ".claude/rules/api.md",
+    ".claude/rules/dynamodb.md",
+    ".claude/rules/react.md",
+    ".claude/rules/testing.md",
+    ".claude/rules/typescript.md",
     ".claude/settings.json",
+    ".claude/skills/eval-setup/SKILL.md",
+    ".claude/skills/factory-spec/SKILL.md",
+    ".claude/skills/feature-workflow/SKILL.md",
+    ".claude/skills/fix-bug/SKILL.md",
+    ".claude/skills/improve-setup/SKILL.md",
+    ".claude/skills/pr-proof/SKILL.md",
+    ".claude/skills/react-best-practices/SKILL.md",
+    ".claude/skills/retro/SKILL.md",
     ".cursor/BUGBOT.md",
     ".cursor/hooks.json",
     ".cursor/hooks/format.sh",
@@ -175,9 +188,61 @@
         "source": "dd3f4574c79885c2",
         "disk": "dd3f4574c79885c2"
       },
+      ".claude/rules/api.md": {
+        "source": "f3e3b65b9ac23360",
+        "disk": "f3e3b65b9ac23360"
+      },
+      ".claude/rules/dynamodb.md": {
+        "source": "0aa39c0e8908ff95",
+        "disk": "0aa39c0e8908ff95"
+      },
+      ".claude/rules/react.md": {
+        "source": "ab56dd78a10fb4d5",
+        "disk": "ab56dd78a10fb4d5"
+      },
+      ".claude/rules/testing.md": {
+        "source": "90af360553ba11d7",
+        "disk": "90af360553ba11d7"
+      },
+      ".claude/rules/typescript.md": {
+        "source": "b471f655f7aeb138",
+        "disk": "b471f655f7aeb138"
+      },
       ".claude/settings.json": {
         "source": "4b19230027422eed",
         "disk": "496696e3f4d36bed"
+      },
+      ".claude/skills/eval-setup/SKILL.md": {
+        "source": "f81b3bf4d78d6498",
+        "disk": "f81b3bf4d78d6498"
+      },
+      ".claude/skills/factory-spec/SKILL.md": {
+        "source": "c25ddf6d9803dec0",
+        "disk": "c25ddf6d9803dec0"
+      },
+      ".claude/skills/feature-workflow/SKILL.md": {
+        "source": "72028bec6d113072",
+        "disk": "72028bec6d113072"
+      },
+      ".claude/skills/fix-bug/SKILL.md": {
+        "source": "045fb939c3d46442",
+        "disk": "045fb939c3d46442"
+      },
+      ".claude/skills/improve-setup/SKILL.md": {
+        "source": "c3bfa03057c7d360",
+        "disk": "c3bfa03057c7d360"
+      },
+      ".claude/skills/pr-proof/SKILL.md": {
+        "source": "f8879c3b640ba021",
+        "disk": "f8879c3b640ba021"
+      },
+      ".claude/skills/react-best-practices/SKILL.md": {
+        "source": "cb4947e03ebf49da",
+        "disk": "cb4947e03ebf49da"
+      },
+      ".claude/skills/retro/SKILL.md": {
+        "source": "abb81f93a12ee576",
+        "disk": "abb81f93a12ee576"
       },
       ".cursor/BUGBOT.md": {
         "source": "1f5a8a6358dd5846",
@@ -208,8 +273,8 @@
         "disk": "e8d686337a89011c"
       },
       ".cursor/rules/react.mdc": {
-        "source": "8ac2fdef19d3f3b5",
-        "disk": "8ac2fdef19d3f3b5"
+        "source": "94e6299838717829",
+        "disk": "94e6299838717829"
       },
       ".cursor/rules/testing.mdc": {
         "source": "bbbd934584915052",
@@ -260,8 +325,8 @@
         "disk": "805dd9924038c639"
       },
       "CLAUDE.md": {
-        "source": "5209cea387083daa",
-        "disk": "5209cea387083daa"
+        "source": "304833a4d8a7d510",
+        "disk": "304833a4d8a7d510"
       },
       "apps/api/tsconfig.json": {
         "source": "7300ddef46b09ff7",

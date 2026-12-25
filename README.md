@@ -30,7 +30,7 @@ The kit is split into parts. You get all of them, apart from the optional one, u
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `agents`   | `AGENTS.md` (the short brief every agent reads), `docs/inventory.md` (approved libraries and existing helpers), Agent Skills: `feature-workflow`, `fix-bug`, `react-best-practices`, `pr-proof`, `retro`, `improve-setup`, `eval-setup` |
 | `cursor`   | `.cursor/rules/*.mdc` (one always-on core rule, the rest attach by file glob), hooks that format each edit and run the fast checks when the agent stops, `BUGBOT.md` review rules |
-| `claude`   | `CLAUDE.md` (imports `AGENTS.md`), Claude Code hooks in `.claude/settings.json` that do the same as the Cursor ones                                           |
+| `claude`   | `CLAUDE.md` (imports `AGENTS.md`), Claude Code hooks in `.claude/settings.json` that do the same as the Cursor ones, and entries in `.claude/skills/` and `.claude/rules/` that load the shared skills and rules                                           |
 | `quality`  | Strict `tsconfig` split for Node and the browser, ESLint 10 with typescript-eslint `strictTypeChecked`, React Hooks and SonarJS duplicate checks, Prettier       |
 | `tests`    | Vitest projects for unit tests (node) and React tests (jsdom, Testing Library), coverage that can only go up                                                  |
 | `dynamodb` | DynamoDB Local for integration tests (Testcontainers, or docker compose / a CI service), a fresh table per test file built from your real table definition    |
@@ -157,7 +157,7 @@ The same prompts, run on the same sample app with and without agent-ready: [resu
 
 ## Why it's built this way
 
-- **One brief, many agents.** `AGENTS.md` is read by most agents; `CLAUDE.md` imports it; Cursor rules stay short and point back to it. Skills use the Agent Skills format (`SKILL.md` in `.agents/skills/`), which Cursor and Codex load; `CLAUDE.md` points Claude Code at them.
+- **One brief, many agents.** `AGENTS.md` is read by most agents; `CLAUDE.md` imports it; Cursor rules stay short and point back to it. Skills use the Agent Skills format (`SKILL.md` in `.agents/skills/`), which Cursor and Codex load; short entries in `.claude/skills/` let Claude Code load the same ones.
 - **Checks over instructions.** A rule an agent can skim past is weaker than a lint error. The kit puts the important rules (no `any`, AWS SDK only in the data layer, no duplicated functions, web never imports API code) into ESLint and dependency-cruiser, so the stop hook sends the agent back until they pass, whether or not it has committed the work.
 - **Reuse first.** The inventory, banned imports and copy-paste detection all push towards the code you already have.
 - **Measure the setup like code.** Agents aren't deterministic and a rule that sounds right can make them worse. `guard` closes the shortcuts and leaves exceptions to a human, `doctor` checks the wiring, and `agent-eval` keeps a setup change only if it wins on past tasks by more than the noise. See [lessons from harness optimisation](https://maskeynihal.github.io/agent-ready/guide/harness-lessons).
