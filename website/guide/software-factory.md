@@ -94,6 +94,8 @@ A pull request opened with GitHub's own token [holds its CI runs](https://docs.g
 
 The Claude commands also cap turns, and spend at about $5 per build session and $1 per review. Three rounds of both can therefore reach about $18. Claude Code checks its cap against an estimate and can overshoot, so the key's own limit is the real one. The Codex commands have no spending cap at all, so with Codex the limit on the key is the only one: set it before you switch the factory on.
 
+To pick the Claude model and effort level, see [Opus 5.6 and Sonnet 5.6](/guide/claude-models#in-the-software-factory).
+
 `factory/build.md` and `factory/review.md` are the prompts. Changes to any of these files need [a person's approval](/guide/workflow#guard-exceptions), because the guard protects them.
 
 ## Security
