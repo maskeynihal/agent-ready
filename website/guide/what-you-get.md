@@ -40,6 +40,8 @@ Skills use the [Agent Skills](https://agentskills.io) format (`SKILL.md`).
 | `CLAUDE.md`              | Imports `AGENTS.md`, and points Claude Code at the skills and rules.                     |
 | `.claude/settings.json`  | Hooks: format after each edit; on stop, run `verify:fast` and block the stop if it fails. |
 | `.claude/hooks/`         | The hook scripts.                                                                        |
+| `.claude/skills/`        | One short entry per skill, so Claude Code finds it. Each points to `.agents/skills/`.     |
+| `.claude/rules/`         | The path rules, loaded when Claude Code opens a matching file. They point to `.cursor/rules/`, or hold the full text if you skip `cursor`. |
 | `.agents/hooks/verify-state.sh` | Shared with Cursor: decides whether the code still needs checking.                |
 
 ## `quality`: TypeScript, ESLint, Prettier

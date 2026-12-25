@@ -195,6 +195,41 @@ describe("choosing parts", () => {
   });
 });
 
+describe("Claude Code entries", () => {
+  it("points Claude Code at the shared skills and rules", () => {
+    const dir = basicRepo();
+    applyPlan(makePlan({ target: dir }));
+    const skill = read(dir, ".claude/skills/fix-bug/SKILL.md");
+    assert.match(skill, /^---\nname: fix-bug\ndescription: Reproduce a bug/);
+    assert.match(skill, /`\.agents\/skills\/fix-bug\/SKILL\.md`/);
+    assert.equal(has(dir, ".claude/skills/factory-spec/SKILL.md"), false);
+    const rule = read(dir, ".claude/rules/react.md");
+    assert.match(rule, /^---\npaths:\n {2}- "apps\/web\/\*\*\/\*\.\{ts,tsx\}"\n---/);
+    assert.match(rule, /`\.cursor\/rules\/react\.mdc`/);
+    assert.equal(has(dir, ".claude/rules/00-core.md"), false);
+    assert.ok(!doctor(dir).warnings.some((w) => /\.claude\//.test(w)));
+  });
+
+  it("holds the full rules when Cursor's aren't installed", () => {
+    const dir = basicRepo();
+    applyPlan(makePlan({ target: dir, only: "agents,claude" }));
+    assert.match(read(dir, ".claude/rules/react.md"), /Function components and hooks only/);
+    assert.equal(has(dir, ".claude/rules/dynamodb.md"), false);
+    assert.equal(has(dir, ".cursor"), false);
+  });
+
+  it("doctor notices a skill Claude Code can't find, or finds by an old description", () => {
+    const dir = basicRepo();
+    applyPlan(makePlan({ target: dir }));
+    fs.rmSync(path.join(dir, ".claude/skills/retro"), { recursive: true });
+    const file = path.join(dir, ".agents/skills/fix-bug/SKILL.md");
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/^description: .*$/m, "description: Something new."));
+    const { warnings } = doctor(dir);
+    assert.ok(warnings.some((w) => /won't load the retro skill/.test(w)), warnings.join("\n"));
+    assert.ok(warnings.some((w) => /fix-bug\/SKILL\.md has a different description/.test(w)), warnings.join("\n"));
+  });
+});
+
 describe("other layouts", () => {
   it("uses pnpm when the lockfile says so", () => {
     const dir = scratch({ "package.json": { name: "p" }, "pnpm-lock.yaml": "", "apps/web/x": "", "apps/api/x": "" });
