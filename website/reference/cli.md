@@ -82,7 +82,7 @@ Checks the wiring, the way a test catches a broken import. An agent setup that i
 - `factory/config.json` isn't valid, names a check or agent that doesn't exist, or would let a run change its own rules;
 - `evals/tasks.json` isn't valid, or a task lacks `id`, `base`, `prompt` or `check`.
 
-It warns, without failing, about the placeholder project paragraph, an `AGENTS.md` over 150 lines, an eval task list that's still empty, a skill with no entry in `.claude/skills/` or an outdated description there, and instructions that have gone stale: a file path named in an agent file that no longer exists, or a library in `docs/inventory.md` that isn't installed. Run it after editing agent files; `improve-setup` does.
+It warns, without failing, about the placeholder project paragraph, an `AGENTS.md` over 150 lines, an eval task list that's still empty, a skill or path rule whose entry under `.claude/` is missing or out of date (`update` fixes it), and instructions that have gone stale: a file path named in an agent file that no longer exists, or a library in `docs/inventory.md` that isn't installed. Run it after editing agent files; `improve-setup` does.
 
 ## What it never does
 

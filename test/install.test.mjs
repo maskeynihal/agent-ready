@@ -225,8 +225,41 @@ describe("Claude Code entries", () => {
     const file = path.join(dir, ".agents/skills/fix-bug/SKILL.md");
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/^description: .*$/m, "description: Something new."));
     const { warnings } = doctor(dir);
-    assert.ok(warnings.some((w) => /won't load the retro skill/.test(w)), warnings.join("\n"));
+    assert.ok(warnings.some((w) => /won't load \.agents\/skills\/retro\/SKILL\.md/.test(w)), warnings.join("\n"));
     assert.ok(warnings.some((w) => /fix-bug\/SKILL\.md has a different description/.test(w)), warnings.join("\n"));
+  });
+
+  const own = (dir, rel, text) => {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), text);
+  };
+
+  it("covers the team's own skills and rules, in any frontmatter style", () => {
+    const dir = basicRepo();
+    own(dir, ".cursor/rules/pay.mdc", '---\r\ndescription: Pay\r\nglobs: apps/api/pay/**, "src/*.{ts,tsx}"\r\n---\r\nBe careful.\r\n');
+    own(dir, ".cursor/rules/list.mdc", "---\nglobs:\n  - a/**\n  - 'b/**'\nalwaysApply: false\n---\nx\n");
+    own(dir, ".agents/skills/ship/SKILL.md", "---\nname: ship\ndescription: >-\n  Ship it: use when\n  releasing.\n---\nGo.\n");
+    applyPlan(makePlan({ target: dir }));
+    assert.match(read(dir, ".claude/rules/pay.md"), /paths:\n {2}- "apps\/api\/pay\/\*\*"\n {2}- "src\/\*\.\{ts,tsx\}"\n---/);
+    assert.match(read(dir, ".claude/rules/list.md"), /- "a\/\*\*"\n {2}- "b\/\*\*"/);
+    assert.match(read(dir, ".claude/skills/ship/SKILL.md"), /description: "Ship it: use when releasing\."/);
+    own(dir, ".cursor/rules/late.mdc", "---\nglobs: c/**\n---\nx\n");
+    assert.ok(doctor(dir).warnings.some((w) => /won't load \.cursor\/rules\/late\.mdc/.test(w)));
+  });
+
+  it("only names files the repo has, whichever parts it chose", () => {
+    const dir = scratch({ "package.json": { name: "d", dependencies: { "@aws-sdk/client-dynamodb": "3" } }, "apps/web/x": "", "apps/api/x": "" });
+    applyPlan(makePlan({ target: dir, only: "claude" }));
+    assert.doesNotMatch(read(dir, ".claude/rules/react.md"), /SKILL\.md/);
+    assert.match(read(dir, ".claude/rules/dynamodb.md"), /Keys are built by/);
+    assert.doesNotMatch(read(dir, ".claude/rules/dynamodb.md"), /createTestTable/);
+    assert.equal(has(dir, ".claude/skills"), false);
+
+    applyPlan(makePlan({ target: dir, only: "agents,cursor" }));
+    assert.ok(has(dir, ".claude/skills/fix-bug/SKILL.md"));
+    assert.match(read(dir, ".claude/rules/react.md"), /Read `\.cursor\/rules\/react\.mdc`/);
+    assert.match(read(dir, ".claude/rules/dynamodb.md"), /Keys are built by/, "the Cursor copy comes with the dynamodb part");
+    assert.ok(!doctor(dir).warnings.some((w) => /won.t load|has (?:a )?different|exist: \.(?:agents|cursor)/.test(w)), doctor(dir).warnings.join("\n"));
   });
 });
 

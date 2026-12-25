@@ -8,4 +8,6 @@ alwaysApply: false
 - Access patterns are listed at the top of `table.ts`. A new pattern means updating that list, and asking before adding a GSI.
 - Use `DynamoDBDocumentClient` from `@aws-sdk/lib-dynamodb`. The linter blocks `Scan` and hand marshalling.
 - Paginate queries with `LastEvaluatedKey`.
+# @if script-test-int
 - Every repository function gets an integration test (`*.int.test.ts`) against DynamoDB Local using `createTestTable()`.
+# @endif
