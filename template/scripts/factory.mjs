@@ -353,7 +353,10 @@ const patchOf = (dir, base, tree) =>
 // Timings differ between runs of the same failure.
 const signature = (log) => log.replace(/\d+(\.\d+)?\s*m?s\b/g, "");
 
-/** Build, gate, review; send problems back at most `rounds` times, then hand over to a person. */
+/**
+ * Build, gate, review; send problems back at most `rounds` times, then hand over to a person.
+ * A builder that says it is blocked ends the run at once: another round can't answer it.
+ */
 function build(dir, base, spec, config) {
   let feedback = "";
   let last = null;
@@ -363,7 +366,14 @@ function build(dir, base, spec, config) {
     report.rounds += 1;
     console.log(`\nfactory: round ${report.rounds}, building with ${config.agent}`);
     writeWork(dir, "feedback.md", feedback);
+    writeWork(dir, "blocked.md", "");
     const agent = runAgent("build", dir, prompt("build"), config);
+    const blocked = readText(path.join(dir, WORK, "blocked.md")).trim();
+    if (blocked) {
+      Object.assign(report, { status: "FAIL", gate: "", review: null });
+      writeWork(dir, "change.patch", patchOf(dir, base, snapshot(dir)));
+      return end(report, `The builder is blocked:\n${blocked.slice(0, 1400)}`);
+    }
     const result = gate(dir, base, spec, config);
     console.log(`${result.log.slice(-4000)}\n${result.line}`);
     Object.assign(report, { status: result.status, gate: result.line, review: null });

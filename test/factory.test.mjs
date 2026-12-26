@@ -235,6 +235,15 @@ describe("factory: a run on this machine", () => {
     assert.match(res.stderr, /a person is needed[\s\S]*The same failure twice/);
     assert.equal(calls().length, 2);
   });
+  it("stops at once when the builder is blocked, and passes on what it needs", () => {
+    const { factory, calls, work } = factoryRepo({ build: [{ files: { ...GOOD, ".factory/blocked.md": "The task needs src/a.ts, which is outside its Scope.\n" } }] });
+    const res = factory("run", "docs/task.md");
+    assert.equal(res.status, 2);
+    assert.match(res.stderr, /a person is needed[\s\S]*The builder is blocked:\nThe task needs src\/a\.ts/);
+    assert.deepEqual(calls().map((c) => c.role), ["build"]);
+    assert.equal(json(work, ".factory/report.json").status, "FAIL");
+    assert.match(read(work, ".factory/change.patch"), /src\/double\.ts/);
+  });
   it("stops at the round limit", () => {
     const step = (n) => ({ files: { ...GOOD, [`src/other${n}.ts`]: "x\n" } });
     const { factory, calls } = factoryRepo({ build: [step(1), step(2), step(3), step(4)] });
@@ -349,6 +358,15 @@ describe("factory: the GitHub steps", { skip: process.platform === "win32" }, ()
       assert.match(said(gh(), "issue edit")[0], /--add-label factory:needs-human --remove-label factory:ready/);
     });
   }
+  it("puts what a blocked builder needs on the issue", () => {
+    const { step, gh } = onGitHub({ plan: { build: [{ files: { ".factory/blocked.md": "Which rounding rule applies? cc @everyone" } }] } });
+    step("admit");
+    assert.equal(step("build", "--spec", ".factory/spec.json").status, 1);
+    step("handoff", "7");
+    const [text] = said(gh(), "issue comment");
+    assert.match(text, /The builder is blocked:\nWhich rounding rule applies\?/);
+    assert.doesNotMatch(text, /@everyone/);
+  });
   it("hands over with the reason when a run fails", () => {
     const { step, gh } = onGitHub({ plan: { build: [{ files: { ...GOOD, "src/double.broken.ts": "x\n" } }] } });
     step("admit");

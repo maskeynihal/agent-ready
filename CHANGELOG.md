@@ -9,6 +9,10 @@
 - `react-best-practices` skill, adapted from [Vercel's](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices) for a Vite app.
 - Lint errors in the web app for collecting results one request at a time in a loop, `{count && <Badge />}` (it prints `0`), sorting or reversing an array in place that the code didn't make, and `import()` of a path the bundler can't follow. The rules are in `eslint/react-rules.mjs`, and the guard asks for a person's approval when a branch changes that file. If you keep the kit's ESLint config, `update` brings these in and may find problems in existing code.
 
+### Changed
+
+- Factory: a builder that needs a person (a wider Scope, a missing decision) now ends the run at once, and what it needs goes in the comment on the issue. Before, it was sent round again and the comment said only "nothing changed".
+
 ## 0.2.0
 
 The first tagged version.
