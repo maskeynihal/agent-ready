@@ -19,11 +19,11 @@ npx github:maskeynihal/agent-ready init --only factory    # you already have the
 | **Build** | Agent | Writes the tests, then the change |
 | **Gate** | Code | Checks paths, size and tests, then runs the guard, `verify:fast` and `format:check` |
 | **Review** | A second agent, read-only | Looks for what the checks can't see. Its verdict is advice |
-| **Repeat** | Code | Sends problems back, at most twice. Stops early if the same failure returns |
+| **Repeat** | Code | Sends problems back, at most twice. Stops early if the same failure returns, or if the builder says it is blocked |
 | **Publish** | Code | Checks it all again on a clean machine, then opens a draft pull request |
 | **Merge** | A person | Reviews and merges |
 
-If any step fails, the issue gets the `factory:needs-human` label and a comment that says why. The factory never merges, and has no setting that makes it.
+If any step fails, the issue gets the `factory:needs-human` label and a comment that says why. If the builder needs something only a person can give, such as a wider Scope or a decision, the comment says what. The factory never merges, and has no setting that makes it.
 
 ## Try it on your machine first
 

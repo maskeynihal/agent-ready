@@ -377,8 +377,8 @@
         "disk": "43e112b357fc4ed2"
       },
       "factory/build.md": {
-        "source": "eec0c2a312c87c80",
-        "disk": "eec0c2a312c87c80"
+        "source": "6012bdb057edbfcb",
+        "disk": "6012bdb057edbfcb"
       },
       "factory/config.json": {
         "source": "0e812e2cde31b184",
@@ -417,8 +417,8 @@
         "disk": "5dcd849edb2b9868"
       },
       "scripts/factory.mjs": {
-        "source": "dc6a92ccb078e110",
-        "disk": "dc6a92ccb078e110"
+        "source": "a8b7ff00a41900ea",
+        "disk": "a8b7ff00a41900ea"
       },
       "scripts/guard.mjs": {
         "source": "31d659421e906868",
